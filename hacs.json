@@ -1,0 +1,7 @@
+{
+  "name": "Commute Card",
+  "render_readme": true,
+  "content_in_root": false,
+  "filename": "commute-card.js",
+  "homeassistant": "2025.8.0"
+}

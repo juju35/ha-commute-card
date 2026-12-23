@@ -1,0 +1,303 @@
+# ha-commute-card
+
+<!-- ha-marketplace:exclude-start -->
+[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![HACS Validation](https://github.com/juju35/ha-commute-card/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-commute-card/actions/workflows/hacs.yml)
+[![Validate](https://github.com/juju35/ha-commute-card/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-commute-card/actions/workflows/validate.yml)
+[![Lint](https://github.com/juju35/ha-commute-card/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-commute-card/actions/workflows/lint.yml)
+[![Release](https://img.shields.io/github/v/release/juju35/ha-commute-card)](https://github.com/juju35/ha-commute-card/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-commute-card/blob/main/LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
+
+<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/icon.svg" alt="Commute Card" width="120"></p>
+
+**When should I leave?** A card for Home Assistant that answers it in one line: it takes the time you have to be there, the traffic, the next departures and the rain, and counts down to the moment to go, by car, public transport, bike or on foot.
+
+It reads the travel time sensors and the departures you already have in Home Assistant: nothing to install besides the card.
+
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-commute-card&category=plugin)
+
+| Card | Type | What it shows |
+|---|---|---|
+| [Commute](#screenshots) | `custom:commute-card` | The countdown, a timeline of every way to go against the time of arrival, then each of them with its details. |
+| [Commute mini](#mini-card) | `custom:commute-mini-card` | When to leave on the banner, the time of each way to go under it, with a zoom to the full card. |
+
+| Card | Mini card |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card.png" alt="19 minutes left, by car" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/mini-card.png" alt="Mini card" width="400"> |
+
+## Features
+
+- **« Leave in 19 min »**: the first way of your list that arrives on time, in blue, amber under 10 minutes, red when it is time to go
+- **Timeline**: every way to go on the same scale (on a card of 340 px or more), with the walks, the hours of rain, the time it is and the time to arrive; what arrives too late is in red
+- **Car, bike, on foot**: from any travel time sensor, with the route, the distance and the extra minutes of traffic
+- **Public transport**: the last departure that arrives on time, in real time when the integration knows it, with its delay and the walks at both ends
+- **Rain**: from the hourly forecast of your weather entity, in the timeline and on the ways where you would get wet
+- **The time to arrive** is fixed, or read from an entity: a time helper, an alarm, the next event of a calendar
+- The range of the car, a tap on a way to go for its sensor, and an illustrated header where it rains when it will rain on you
+- Night header with a dark theme, `prefers-reduced-motion` honoured, 22 languages
+
+## Supported integrations
+
+| Integration | What the card uses |
+|---|---|
+| [Waze Travel Time](https://www.home-assistant.io/integrations/waze_travel_time/) | The travel time, the route and the distance |
+| [Google Maps Travel Time](https://www.home-assistant.io/integrations/google_travel_time/) | The travel time and the distance |
+| [HERE Travel Time](https://www.home-assistant.io/integrations/here_travel_time/) | The travel time |
+| [Public Transport](https://github.com/juju35/ha-public-transport) | The next departures of a stop or of a line, in real time |
+| [Weather](https://www.home-assistant.io/integrations/weather/) | The hourly forecast of any weather entity, for the rain |
+
+Any other sensor works too: a **duration** for a travel time; for departures, a time in the state, or a list in the `departures` or `next_departures` attribute.
+
+## Prerequisites
+
+- Home Assistant 2025.8 or later
+- At least one travel time sensor, or one of departures
+
+<!-- ha-marketplace:exclude-start -->
+## Installation
+
+### Via the Marketplace (recommended)
+
+Click the button below to add the repository directly:
+
+[![Add to the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-commute-card&category=plugin)
+
+Then click **Install**, and reload your browser when the Marketplace asks you to.
+
+Or manually:
+
+1. Open **Settings → Marketplace → Add from link** (top right; this needs a GitHub account connected)
+2. Add `https://github.com/juju35/ha-commute-card` — Category: **Dashboard** (Lovelace)
+3. Open **Commute Card** and click **Install**
+4. Clear your browser cache and refresh
+
+The Marketplace registers the dashboard resource for you (`/local/community/ha-commute-card/commute-card.js`); the single file provides both cards.
+
+### Manual
+
+1. Download `commute-card.js` and the `commute-card.i18n.*.js` translation files from the [latest release](https://github.com/juju35/ha-commute-card/releases/latest)
+2. Copy them all to `/config/www/` (without the translation files, the cards show in English)
+3. Go to **Settings → Dashboards → ⋮ → Resources** → Add resource:
+   - URL: `/local/commute-card.js`
+   - Type: **JavaScript Module**
+4. Clear your browser cache and refresh
+<!-- ha-marketplace:exclude-end -->
+
+## Configuration
+
+### Card types
+
+| Card | Type |
+|---|---|
+| Commute | `custom:commute-card` |
+| Commute mini | `custom:commute-mini-card` |
+
+### Visual editor
+
+Edit a dashboard, click **Add card** and search for **Commute**. The ways to go, the time to arrive, the weather and the range are chosen there; only the detailed list `modes` is set in YAML. The mini card's editor has the same options, used by its opened view.
+
+### Minimal
+
+```yaml
+type: custom:commute-card
+arrive: "09:00"
+car: sensor.home_to_work
+```
+
+```yaml
+type: custom:commute-mini-card
+arrive: "09:00"
+car: sensor.home_to_work
+```
+
+### Full options
+
+```yaml
+type: custom:commute-card
+title: To work
+arrive: input_datetime.work_start
+margin: 5
+modes:
+  - type: car
+    entity: sensor.home_to_work
+    typical: 27
+  - type: transit
+    entity: sensor.my_stop
+    line: C4
+    walk_before: 5
+    ride: 28
+    walk_after: 9
+  - type: bike
+    duration: 31
+weather: weather.home
+range: sensor.car_range
+timeline: true
+illustration_theme: auto
+```
+
+### Ways to go (`modes`)
+
+| Key | Description |
+|---|---|
+| `type` | `car`, `transit`, `bike` or `walk` |
+| `entity` | The travel time sensor, or the one of the departures for `transit` |
+| `duration` | Minutes, or a sensor, instead of a travel time sensor |
+| `ride` | `transit`: minutes on board, or a sensor |
+| `line` | `transit`: only this line, when the sensor has several |
+| `walk_before`, `walk_after` | Minutes on foot before and after (to the stop, from the car park), or a sensor |
+| `typical` | Minutes without traffic: the difference is shown |
+| `name`, `icon`, `color` | A name, an `mdi:` icon and a `#rrggbb` colour of your own |
+
+The first way that arrives on time is the one the card counts down to: put your favourite first.
+
+
+### Options reference
+
+| Option | Card | Type | Default | Description |
+|---|---|---|---|---|
+| `arrive` | both | string | `09:00` | When to be there: `HH:MM`, or an entity (`input_datetime`, a timestamp `sensor`, a `calendar`) |
+| `margin` | both | number | `5` | Minutes to be early |
+| `car` | both | string | the first travel time found | Travel time sensor of the car |
+| `transit` | both | string | — | Sensor of the departures at your stop |
+| `ride` | both | number | — | Minutes on board; needed with `transit` |
+| `walk_to_stop` | both | number | `0` | Minutes from home to the stop |
+| `walk_from_stop` | both | number | `0` | Minutes from the last stop to where you go |
+| `bike` | both | string | — | Travel time sensor by bike |
+| `walk` | both | string | — | Travel time sensor on foot |
+| `modes` | both | list | — | **YAML only.** The ways to go in detail, in your order of preference; replaces the seven options above (see below) |
+| `weather` | both | string | — | Weather entity with an hourly forecast, for the rain |
+| `range` | both | string | — | Sensor shown under the timeline: the range of the car |
+| `timeline` | both | boolean | `true` | The timeline |
+| `title` | both | string | `Commute`, translated | Title of the header |
+| `illustration_theme` | both | string | `auto` | `auto` (night with a dark theme), `day` or `night` |
+
+"Both": the mini card uses the option in its opened view, and its visual editor offers it too.
+
+## Screenshots
+
+19 minutes left, by car:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card.png" alt="19 minutes left, by car" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-dark.png" alt="19 minutes left, by car, dark" width="400"> |
+
+Time to leave, the bus is already too late:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-soon.png" alt="Time to leave, the bus is already too late" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-soon-dark.png" alt="Time to leave, the bus is already too late, dark" width="400"> |
+
+Without the timeline (`timeline: false`):
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-list.png" alt="Without the timeline (`timeline: false`)" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-list-dark.png" alt="Without the timeline (`timeline: false`), dark" width="400"> |
+
+On a narrow column:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/narrow.png" alt="On a narrow column" width="280"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/narrow-dark.png" alt="On a narrow column, dark" width="280"> |
+
+### Mini card
+
+Mini card:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/mini-card.png" alt="Mini card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/mini-card-dark.png" alt="Mini card, dark" width="400"> |
+
+Mini card opened:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/mini-card-zoom.png" alt="Mini card opened" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/mini-card-zoom-dark.png" alt="Mini card opened, dark" width="400"> |
+
+### Animations
+
+Rain on the way:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/banner-rain.gif" alt="Rain on the way" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/banner-rain-dark.gif" alt="Rain on the way, dark" width="400"> |
+
+With `prefers-reduced-motion`, everything stays still.
+
+## How it works
+
+- The card counts back from the time to arrive, less the margin. A travel time is the one **now**: it moves with the traffic until you leave
+- Past the time to arrive by half an hour, the card turns to the next day
+- **Departures**: the last one that arrives on time is chosen. When the timetable known stops too early (the evening before), the time is estimated, and says so
+- When no way arrives on time, the card shows the one that arrives first and how late it is
+- Times are those of the home, whatever the clock of the device that shows them
+
+## Development
+
+```bash
+npm install
+npm run build        # bundles src/ into dist/commute-card.js and stamps the version of package.json
+npm run check        # builds and checks the bundle (run in CI)
+npm test             # unit tests, and the browser layout tests (Chromium through Playwright)
+npm run screenshots  # renders the cards with mock data (scripts/screenshots/mock.mjs) into screenshots/, and the animation GIFs (needs ffmpeg)
+```
+
+The source is split into ES modules under `src/` (entry `src/index.js`); `npm run build` assembles them (`scripts/bundle.mjs`) into the single file the Marketplace serves.
+
+`dist/` is not committed: `npm run build` creates it locally, CI builds it on every push, and the release workflow attaches the built file to the release, which is where the Marketplace installs it from. The **Screenshots** workflow renders the captures again on every pull request that changes the sources and commits them to its branch.
+
+### Releasing
+
+1. Bump `version` in `package.json` (and `package-lock.json`)
+2. Add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-commute-card/blob/main/CHANGELOG.md)
+3. Merge to `main`: the **Release** workflow builds the card, creates the tag and the GitHub release with the changelog section as notes, and attaches `commute-card.js` and its translation files
+
+## Translations
+
+The cards auto-detect the language from your Home Assistant settings. Currently supported:
+
+| Language | Code |
+|---|---|
+| English | `en` |
+| Français | `fr` |
+| Deutsch | `de` |
+| Español | `es` |
+| Српски (Serbian, Cyrillic) | `sr` |
+| Srpski (Serbian, Latin) | `sr-Latn` |
+| Italiano | `it` |
+| Nederlands | `nl` |
+| Português (Portugal) | `pt` |
+| Polski | `pl` |
+| Română | `ro` |
+| Dansk | `da` |
+| Svenska | `sv` |
+| Български | `bg` |
+| Русский | `ru` |
+| Українська | `uk` |
+| Magyar | `hu` |
+| Slovenčina | `sk` |
+| Čeština | `cs` |
+| Slovenščina | `sl` |
+| Latviešu | `lv` |
+| Ελληνικά | `el` |
+
+Contributions for additional languages are welcome!
+
+## Contributing
+
+Issues and pull requests are welcome: bug reports with your card configuration and a browser console extract, ideas, and translation fixes. Before opening a pull request, run `npm test` and `npm run check`; the screenshots are rendered by the CI on the pull request.
+
+## Credits
+
+The names of the integrations belong to their owners; this project is not affiliated with any of them. The places and lines of the screenshots are fictional.
+
+## License
+
+[MIT](https://github.com/juju35/ha-commute-card/blob/main/LICENSE)
+
+## Support
+
+If you find this project useful, you can support its development:
+
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
