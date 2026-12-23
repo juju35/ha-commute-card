@@ -85,12 +85,12 @@ test('no entity yet, a title of your own, night with a dark theme or forced', ()
 
 test('mini card: zoomed it is the full card, folded again by a click elsewhere', () => {
   const card = render(hass(), { type: 'commute-mini-card' });
-  assert.doesNotMatch(html(card), /class="bod"/);
+  assert.doesNotMatch(html(card), /class="(?:bod|list)"/);
   card._zoomed = true;
   card._show({});
-  assert.match(html(card), /class="bod"/);
+  assert.match(html(card), /class="(?:bod|list)"/);
   card._onOutside({ composedPath: () => [] });
-  assert.doesNotMatch(html(card), /class="bod"/);
+  assert.doesNotMatch(html(card), /class="(?:bod|list)"/);
 });
 
 test('another entity of the home does not redraw the card, one of its own does', () => {
@@ -237,4 +237,31 @@ test('timeline: false leaves the countdown and the list', () => {
 test('mini card: the time of each way, and the rain', () => {
   const h = html(render(hass(), { type: 'commute-mini-card', forecast: [{ datetime: '2026-12-16T08:30:00+01:00', precipitation: 1 }] }));
   assert.match(h, /08:22.*08:10.*08:24.*Rain at 08:30/s);
+});
+
+test('a bus without a timetable, too late to be on time, leaves now', () => {
+  const modes = [{ type: 'transit', entity: 'sensor.none', ride: 28, walk_before: 5 }];
+  const card = render(hass(), { config: { modes, arrive: '09:00' }, later: 40 });
+  assert.match(html(card), /class="hour">08:43<.*arrive 09:16/s);
+  assert.match(html(card), /16 min late/);
+});
+
+test('a refused forecast is asked for again a minute later, once', async () => {
+  const card = render(hass(), { config: { weather: 'weather.home' } });
+  let asked = 0;
+  const refuse = async () => {
+    asked++;
+    throw new Error('not ready');
+  };
+  card._hass = { ...card._hass, connection: { subscribeMessage: refuse } };
+  card.isConnected = true;
+  const draw = async (later) => {
+    vm.runInContext(`Date.now = () => ${NOW + later * T}`, card.context);
+    card._render();
+    await new Promise(setImmediate);
+  };
+  for (const later of [0, 0.5, 0.9]) await draw(later);
+  assert.equal(asked, 1);
+  await draw(1);
+  assert.equal(asked, 2);
 });

@@ -112,7 +112,9 @@ export function option(hass, mode, i, now, deadline, margin) {
       start = chosen.at;
       Object.assign(out, { realtime: chosen.realtime, delay: chosen.delay, line: chosen.line ?? mode.line });
     } else out.estimated = true;
-  } else if (start - before < now) start = now + before;
+  }
+  // Counted backwards from the arrival, and too late for it: from now on. A known departure keeps its time.
+  if ((mode.type !== 'transit' || out.estimated) && start - before < now) start = now + before;
   const leave = start - before;
   const end = start + length + after;
   const color = KINDS[mode.type][1];
@@ -186,7 +188,7 @@ export function formatState(hass, state) {
 export function cardSync(card) {
   const entity = card._config?.weather;
   const connection = card._hass?.connection;
-  if (card._weather === entity || !connection?.subscribeMessage) return;
+  if (card._weather === entity || !connection?.subscribeMessage || Date.now() < (card._retry || 0)) return;
   cardLeave(card);
   card._weather = entity;
   if (!entity) return;
@@ -206,8 +208,12 @@ export function cardSync(card) {
         if (card._token === token) card._stop = unsubscribe;
         else unsubscribe();
       },
-      // No hourly forecast there: the card goes without the rain.
-      () => {},
+      // No hourly forecast there, or not yet (Home Assistant starting): without the rain, and asked again in a minute.
+      () => {
+        if (card._token !== token) return;
+        card._weather = undefined;
+        card._retry = Date.now() + MINUTE;
+      },
     );
 }
 
@@ -215,6 +221,7 @@ export function cardLeave(card) {
   card._token = null;
   card._weather = undefined;
   card._forecast = undefined;
+  card._retry = 0;
   card._stop?.();
   card._stop = undefined;
 }
