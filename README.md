@@ -12,6 +12,13 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/icon.svg" alt="Commute Card" width="120"></p>
 
+<p align="center">
+  <a href="https://www.waze.com"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/waze.png" alt="Waze" height="48"></a>&nbsp;&nbsp;
+  <a href="https://www.google.com/maps"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/google_maps.png" alt="Google Maps" height="48"></a>&nbsp;&nbsp;
+  <a href="https://www.here.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here.png" alt="HERE" height="48"></picture></a>&nbsp;&nbsp;
+  <a href="https://github.com/juju35/ha-public-transport"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/public_transport.png" alt="Public Transport" height="48"></a>
+</p>
+
 **When should I leave?** A card for Home Assistant that answers it in one line: it takes the time you have to be there, the traffic, the next departures and the rain, and counts down to the moment to go, by car, public transport, bike or on foot.
 
 It reads the travel time sensors and the departures you already have in Home Assistant: nothing to install besides the card.
@@ -20,8 +27,8 @@ It reads the travel time sensors and the departures you already have in Home Ass
 
 | Card | Type | What it shows |
 |---|---|---|
-| [Commute](#screenshots) | `custom:commute-card` | The countdown, a timeline of every way to go against the time of arrival, then each of them with its details. |
-| [Commute mini](#mini-card) | `custom:commute-mini-card` | When to leave on the banner, the time of each way to go under it, with a zoom to the full card. |
+| [Commute](#commute) | `custom:commute-card` | The countdown, a timeline of every way to go against the time of arrival, then each of them with its details. |
+| [Commute mini](#commute-mini) | `custom:commute-mini-card` | When to leave on the banner, the time of each way to go under it, with a zoom to the full card. |
 
 | Card | Mini card |
 |---|---|
@@ -29,23 +36,33 @@ It reads the travel time sensors and the departures you already have in Home Ass
 
 ## Features
 
-- **« Leave in 19 min »**: the first way of your list that arrives on time, in blue, amber under 10 minutes, red when it is time to go
+- **The first way that arrives on time**, in the order you like them: car, public transport, bike or on foot
+- **The time to arrive** is fixed, or read from an entity: a time helper, an alarm, the next event of a calendar
+- Visual editor for both cards, 22 languages
+
+### Commute
+
+- **« Leave in 19 min »**: a countdown in blue, amber under 10 minutes, red when it is time to go
 - **Timeline**: every way to go on the same scale (on a card of 340 px or more), with the walks, the hours of rain, the time it is and the time to arrive; what arrives too late is in red
 - **Car, bike, on foot**: from any travel time sensor, with the route, the distance and the extra minutes of traffic
 - **Public transport**: the last departure that arrives on time, in real time when the integration knows it, with its delay and the walks at both ends
 - **Rain**: from the hourly forecast of your weather entity, in the timeline and on the ways where you would get wet
-- **The time to arrive** is fixed, or read from an entity: a time helper, an alarm, the next event of a calendar
-- The range of the car, a tap on a way to go for its sensor, and an illustrated header where it rains when it will rain on you
-- Night header with a dark theme, `prefers-reduced-motion` honoured, 22 languages
+- The range of the car, and a tap on a way to go for its sensor
+- Illustrated header, by day or by night with a dark theme, where it rains when it will rain on you; `prefers-reduced-motion` honoured
+
+### Commute mini
+
+- When to leave on the banner, and the time of each way to go under it
+- A button opens the full card
 
 ## Supported integrations
 
 | Integration | What the card uses |
 |---|---|
-| [Waze Travel Time](https://www.home-assistant.io/integrations/waze_travel_time/) | The travel time, the route and the distance |
-| [Google Maps Travel Time](https://www.home-assistant.io/integrations/google_travel_time/) | The travel time and the distance |
-| [HERE Travel Time](https://www.home-assistant.io/integrations/here_travel_time/) | The travel time |
-| [Public Transport](https://github.com/juju35/ha-public-transport) | The next departures of a stop or of a line, in real time |
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/waze.png" alt="" width="16"> [Waze Travel Time](https://www.home-assistant.io/integrations/waze_travel_time/) | The travel time, the route and the distance |
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/google_maps.png" alt="" width="16"> [Google Maps Travel Time](https://www.home-assistant.io/integrations/google_travel_time/) | The travel time and the distance |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here.png" alt="" width="16"></picture> [HERE Travel Time](https://www.home-assistant.io/integrations/here_travel_time/) | The travel time |
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/public_transport.png" alt="" width="16"> [Public Transport](https://github.com/juju35/ha-public-transport) | The next departures of a stop or of a line, in real time |
 | [Weather](https://www.home-assistant.io/integrations/weather/) | The hourly forecast of any weather entity, for the rain |
 
 Any other sensor works too: a **duration** for a travel time; for departures, a time in the state, or a list in the `departures` or `next_departures` attribute.
@@ -152,7 +169,6 @@ illustration_theme: auto
 
 The first way that arrives on time is the one the card counts down to: put your favourite first.
 
-
 ### Options reference
 
 | Option | Card | Type | Default | Description |
@@ -166,7 +182,7 @@ The first way that arrives on time is the one the card counts down to: put your 
 | `walk_from_stop` | both | number | `0` | Minutes from the last stop to where you go |
 | `bike` | both | string | — | Travel time sensor by bike |
 | `walk` | both | string | — | Travel time sensor on foot |
-| `modes` | both | list | — | **YAML only.** The ways to go in detail, in your order of preference; replaces the seven options above (see below) |
+| `modes` | both | list | — | **YAML only.** The ways to go in detail, in your order of preference; replaces the seven options above (see [Ways to go](#ways-to-go-modes)) |
 | `weather` | both | string | — | Weather entity with an hourly forecast, for the rain |
 | `range` | both | string | — | Sensor shown under the timeline: the range of the car |
 | `timeline` | both | boolean | `true` | The timeline |
@@ -232,6 +248,7 @@ With `prefers-reduced-motion`, everything stays still.
 - **Departures**: the last one that arrives on time is chosen. When the timetable known stops too early (the evening before), the time is estimated, and says so
 - When no way arrives on time, the card shows the one that arrives first and how late it is
 - Times are those of the home, whatever the clock of the device that shows them
+- The names of the integrations belong to their owners; this project is not affiliated with any of them. The places and lines of the screenshots are fictional.
 
 ## Development
 
@@ -255,12 +272,12 @@ The source is split into ES modules under `src/` (entry `src/index.js`); `npm ru
 
 ## Translations
 
-The cards auto-detect the language from your Home Assistant settings. Currently supported:
+The cards follow the language of Home Assistant. Currently supported:
 
 | Language | Code |
 |---|---|
-| English | `en` |
 | Français | `fr` |
+| English | `en` |
 | Deutsch | `de` |
 | Español | `es` |
 | Српски (Serbian, Cyrillic) | `sr` |
@@ -283,14 +300,6 @@ The cards auto-detect the language from your Home Assistant settings. Currently 
 | Ελληνικά | `el` |
 
 Contributions for additional languages are welcome!
-
-## Contributing
-
-Issues and pull requests are welcome: bug reports with your card configuration and a browser console extract, ideas, and translation fixes. Before opening a pull request, run `npm test` and `npm run check`; the screenshots are rendered by the CI on the pull request.
-
-## Credits
-
-The names of the integrations belong to their owners; this project is not affiliated with any of them. The places and lines of the screenshots are fictional.
 
 ## License
 
