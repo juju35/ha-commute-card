@@ -1,0 +1,26 @@
+{
+  "name": "ha-commute-card",
+  "version": "1.0.0",
+  "description": "Commute card for Home Assistant: when to leave to be on time, by car, public transport, bike or on foot, with the traffic, the next departures and the rain, under an animated banner.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juju35/ha-commute-card.git"
+  },
+  "bugs": {
+    "url": "https://github.com/juju35/ha-commute-card/issues"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && node --check dist/commute-card.js",
+    "test": "node --test test/*.test.mjs",
+    "screenshots": "npm run build && node scripts/screenshots/stills.mjs && node scripts/screenshots/animations.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "acorn": "^8.19.0",
+    "css-tree": "^3.2.1",
+    "playwright": "^1.65.0"
+  }
+}
