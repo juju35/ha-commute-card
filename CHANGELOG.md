@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 - 2026-12-24
+
+### Features
+
+- **Park and ride** (`type: park_ride` in `modes`): the drive to the car park, then the metro or the bus, on the timeline and in the list. A gauge shows the free spaces: green, amber under 10 %, red when full. Full or closed, the card turns to the next way.
+- Mini card: the free spaces of the park and ride next to its time.
+- Timeline: a part too short for « 14 min » shows « 14 » instead of nothing.
+
 ## 1.0.0 - 2026-12-23
 
 ### Features

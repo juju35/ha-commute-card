@@ -8,13 +8,18 @@ export const MODES = [
   { type: "bike", entity: "sensor.home_to_work_bike" },
 ];
 
-export const mockHass = ({ dark = false, dry = false } = {}) => {
+export const PARK_RIDE = { type: "park_ride", car: "sensor.home_to_north_gate", parking: "sensor.north_gate_spaces", entity: "sensor.north_gate_metro", walk_before: 4, ride: 14, walk_after: 6 };
+
+export const mockHass = ({ dark = false, dry = false, spaces = 142 } = {}) => {
   const duration = { device_class: "duration", unit_of_measurement: "min" };
   const departure = (hour, minute, more = {}) => ({ line: "C4", departure: at(hour, minute), realtime: true, delay: 0, ...more });
   const states = {
     "sensor.home_to_work": { state: "33", attributes: { ...duration, route: "Eastern ring road", distance: 9.6 } },
     "sensor.home_to_work_bike": { state: "31", attributes: { ...duration, distance: 7.8 } },
     "sensor.old_mill_stop": { state: at(8, 5), attributes: { departures: [departure(8, 5), departure(8, 15, { delay: 2 }), departure(8, 25), departure(8, 36, { realtime: false })] } },
+    "sensor.home_to_north_gate": { state: "12", attributes: duration },
+    "sensor.north_gate_spaces": { state: String(spaces), attributes: { name: "North Gate", capacity: 300, open: true } },
+    "sensor.north_gate_metro": { state: at(8, 5), attributes: { departures: [8 * 60 + 5, 8 * 60 + 25, 8 * 60 + 29, 8 * 60 + 33, 8 * 60 + 37, 8 * 60 + 41].map((minute) => departure(0, minute, { line: "A" })) } },
     "sensor.car_range": { state: "312", attributes: { unit_of_measurement: "km" } },
     "weather.home": { state: "cloudy", attributes: {} },
   };

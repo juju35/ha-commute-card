@@ -46,6 +46,7 @@ It reads the travel time sensors and the departures you already have in Home Ass
 - **Timeline**: every way to go on the same scale (on a card of 340 px or more), with the walks, the hours of rain, the time it is and the time to arrive; what arrives too late is in red
 - **Car, bike, on foot**: from any travel time sensor, with the route, the distance and the extra minutes of traffic
 - **Public transport**: the last departure that arrives on time, in real time when the integration knows it, with its delay and the walks at both ends
+- **Park and ride**: the drive to the car park, its free spaces with a gauge, then the metro or the bus; full or closed, the card turns to the next way
 - **Rain**: from the hourly forecast of your weather entity, in the timeline and on the ways where you would get wet
 - The range of the car, and a tap on a way to go for its sensor
 - Illustrated header, by day or by night with a dark theme, where it rains when it will rain on you; `prefers-reduced-motion` honoured
@@ -62,10 +63,10 @@ It reads the travel time sensors and the departures you already have in Home Ass
 | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/waze.png" alt="" width="16"> [Waze Travel Time](https://www.home-assistant.io/integrations/waze_travel_time/) | The travel time, the route and the distance |
 | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/google_maps.png" alt="" width="16"> [Google Maps Travel Time](https://www.home-assistant.io/integrations/google_travel_time/) | The travel time and the distance |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here.png" alt="" width="16"></picture> [HERE Travel Time](https://www.home-assistant.io/integrations/here_travel_time/) | The travel time |
-| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/public_transport.png" alt="" width="16"> [Public Transport](https://github.com/juju35/ha-public-transport) | The next departures of a stop or of a line, in real time |
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/public_transport.png" alt="" width="16"> [Public Transport](https://github.com/juju35/ha-public-transport) | The next departures of a stop or of a line, in real time, and the free spaces of a park and ride |
 | [Weather](https://www.home-assistant.io/integrations/weather/) | The hourly forecast of any weather entity, for the rain |
 
-Any other sensor works too: a **duration** for a travel time; for departures, a time in the state, or a list in the `departures` or `next_departures` attribute.
+Any other sensor works too: a **duration** for a travel time; for departures, a time in the state, or a list in the `departures` or `next_departures` attribute; for a car park, the number of free spaces, with its `capacity` attribute for the gauge.
 
 ## Prerequisites
 
@@ -158,16 +159,35 @@ illustration_theme: auto
 
 | Key | Description |
 |---|---|
-| `type` | `car`, `transit`, `bike` or `walk` |
-| `entity` | The travel time sensor, or the one of the departures for `transit` |
+| `type` | `car`, `transit`, `park_ride`, `bike` or `walk` |
+| `entity` | The travel time sensor, or the one of the departures for `transit` and `park_ride` |
 | `duration` | Minutes, or a sensor, instead of a travel time sensor |
-| `ride` | `transit`: minutes on board, or a sensor |
-| `line` | `transit`: only this line, when the sensor has several |
+| `ride` | `transit`, `park_ride`: minutes on board, or a sensor |
+| `car` | `park_ride`: minutes by car to the car park, or a travel time sensor |
+| `parking` | `park_ride`: the sensor of the free spaces |
+| `line` | `transit`, `park_ride`: only this line, when the sensor has several |
 | `walk_before`, `walk_after` | Minutes on foot before and after (to the stop, from the car park), or a sensor |
-| `typical` | Minutes without traffic: the difference is shown |
+| `typical` | Minutes without traffic: the difference is shown (`park_ride`: of the drive) |
 | `name`, `icon`, `color` | A name, an `mdi:` icon and a `#rrggbb` colour of your own |
 
 The first way that arrives on time is the one the card counts down to: put your favourite first.
+
+#### Park and ride
+
+```yaml
+modes:
+  - type: park_ride
+    car: sensor.home_to_north_gate
+    parking: sensor.star_bikes_and_p_r_free_spaces_at_north_gate
+    entity: sensor.star_north_gate_next_departure
+    walk_before: 4
+    ride: 14
+    walk_after: 6
+  - type: car
+    entity: sensor.home_to_work
+```
+
+The gauge is green, amber under 10 % of free spaces (under 10 spaces without a `capacity`), red when the car park is full. Full or closed, the way goes last and the card counts down to the next one, until three spaces are free again: one car that leaves is not enough to change its mind. The spaces are those free **now**, not when you get there: they are only looked at in the hour before leaving. When the sensor has no data, the way stays, without its gauge.
 
 ### Options reference
 
@@ -217,6 +237,18 @@ On a narrow column:
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/narrow.png" alt="On a narrow column" width="280"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/narrow-dark.png" alt="On a narrow column, dark" width="280"> |
 
+Park and ride, with its free spaces:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-park-ride.png" alt="Park and ride, with its free spaces" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-park-ride-dark.png" alt="Park and ride, with its free spaces, dark" width="400"> |
+
+The car park is full: the car instead:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-park-ride-full.png" alt="The car park is full: the car instead" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-park-ride-full-dark.png" alt="The car park is full: the car instead, dark" width="400"> |
+
 ### Mini card
 
 Mini card:
@@ -230,6 +262,12 @@ Mini card opened:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/mini-card-zoom.png" alt="Mini card opened" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/mini-card-zoom-dark.png" alt="Mini card opened, dark" width="400"> |
+
+Mini card with a park and ride:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/mini-card-park-ride.png" alt="Mini card with a park and ride" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/mini-card-park-ride-dark.png" alt="Mini card with a park and ride, dark" width="400"> |
 
 ### Animations
 

@@ -5,8 +5,12 @@ export const MINUTE = 60000;
 export const DAY = 24 * 60 * MINUTE;
 // Under this many minutes before leaving, the card turns amber.
 export const SOON = 10;
+// The free spaces of a car park only count this many minutes before leaving: full or closed now says nothing of tomorrow.
+export const PARKING_AHEAD = 60;
+// Once full, a car park is proposed again from this many free spaces: the card does not go back and forth around zero.
+export const FREE_AGAIN = 3;
 // The ways of travelling: their pictogram, colour in the timeline and level at rest.
-export const KINDS = { car: ['car', '#1565c0', 'in'], transit: ['bus', '#0e7a72', 'ok'], bike: ['bike', '#4b6b2f', 'na'], walk: ['walk', '#6b7278', 'na'] };
+export const KINDS = { car: ['car', '#1565c0', 'in'], transit: ['bus', '#0e7a72', 'ok'], park_ride: ['parking', '#0e7a72', 'in'], bike: ['bike', '#4b6b2f', 'na'], walk: ['walk', '#6b7278', 'na'] };
 export const TRAVEL = ['waze_travel_time', 'google_travel_time', 'here_travel_time'];
 export const RAINY = ['rainy', 'pouring', 'lightning-rainy', 'snowy-rainy', 'hail', 'snowy'];
 
@@ -89,6 +93,32 @@ export function departures(state, line) {
   return all.sort((x, y) => x.at - y.at);
 }
 
+/** The ways whose departures are on a timetable. */
+export const boards = (mode) => mode.type === 'transit' || mode.type === 'park_ride';
+
+/** The free spaces of a car park: null when its sensor says nothing, so that an outage never passes for a full one. */
+export function carPark(state) {
+  const closed = state?.attributes?.open === false && state.state !== 'unavailable';
+  const free = numeric(state);
+  if (free == null && !closed) return null;
+  const total = Math.max(0, Number(state.attributes?.capacity) || 0);
+  const full = closed || free <= 0;
+  return { free, total, closed, full, level: full ? 'al' : free < (total ? total * 0.1 : 10) ? 'wa' : 'ok' };
+}
+
+/** Marks the car parks that were full and have hardly any space again; the card remembers them (`seen`) while it is on the page. */
+export function holdFull(options, seen) {
+  for (const { parking, park } of options) {
+    if (!parking) continue;
+    if (park?.full) seen.add(parking);
+    else if (!park || park.free >= FREE_AGAIN) seen.delete(parking);
+    else park.held = seen.has(parking);
+  }
+}
+
+/** A car park that leads nowhere for now. */
+export const noSpace = (o) => Boolean(o.park?.full || o.park?.held);
+
 /** One way to go: when to leave at the latest, when it arrives, its parts, and how late it is. */
 export function option(hass, mode, i, now, deadline, margin) {
   const target = deadline - margin * MINUTE;
@@ -96,14 +126,17 @@ export function option(hass, mode, i, now, deadline, margin) {
   const out = { ...mode, i, entity: typeof mode.entity === 'string' ? mode.entity : null, parts: [] };
   const before = (minutes(hass, mode.walk_before) || 0) * MINUTE;
   const after = (minutes(hass, mode.walk_after) || 0) * MINUTE;
-  const ride = minutes(hass, mode.type === 'transit' ? mode.ride : (mode.duration ?? mode.entity));
-  if (ride == null) return { ...out, missing: true };
+  const ride = minutes(hass, boards(mode) ? mode.ride : (mode.duration ?? mode.entity));
+  // Park and ride: the drive to the car park comes first.
+  const road = mode.type === 'park_ride' ? minutes(hass, mode.car) : 0;
+  if (ride == null || road == null) return { ...out, missing: true };
+  const drive = Math.round(road) * MINUTE;
   const length = Math.round(ride) * MINUTE;
   let start = target - after - length;
-  if (mode.type === 'transit') {
+  if (boards(mode)) {
     const list = departures(state, mode.line);
     out.lines = mode.line || list[0]?.line || '';
-    const open = list.filter((d) => d.at - before >= now - MINUTE);
+    const open = list.filter((d) => d.at - before - drive >= now - MINUTE);
     const fits = open.filter((d) => d.at <= start);
     // The timetable known stops before the right one (the evening before): counted backwards instead.
     const short = !list.length || (list.at(-1).at < start - 30 * MINUTE && !open.some((d) => d.at > start));
@@ -114,15 +147,20 @@ export function option(hass, mode, i, now, deadline, margin) {
     } else out.estimated = true;
   }
   // Counted backwards from the arrival, and too late for it: from now on. A known departure keeps its time.
-  if ((mode.type !== 'transit' || out.estimated) && start - before < now) start = now + before;
-  const leave = start - before;
+  if ((!boards(mode) || out.estimated) && start - before - drive < now) start = now + before + drive;
+  const leave = start - before - drive;
   const end = start + length + after;
   const color = KINDS[mode.type][1];
-  if (before) out.parts.push([leave, start, KINDS.walk[1], '']);
+  if (mode.type === 'park_ride') {
+    out.parked = leave + drive;
+    if (leave - now <= PARKING_AHEAD * MINUTE) out.park = carPark(hass.states?.[mode.parking]);
+    out.parts.push([leave, out.parked, KINDS.car[1], 'drive']);
+  }
+  if (before) out.parts.push([leave + drive, start, KINDS.walk[1], '']);
   out.parts.push([start, start + length, mode.color && /^#[0-9a-f]{3,8}$/i.test(mode.color) ? mode.color : color, 'ride']);
   if (after) out.parts.push([start + length, end, KINDS.walk[1], '']);
   const typical = minutes(hass, mode.typical);
-  return { ...out, leave, arrive: end, minutes: Math.round(ride), late: Math.max(0, Math.round((end - deadline) / MINUTE)), traffic: typical == null ? 0 : Math.round(ride - typical), distance: state?.attributes?.distance };
+  return { ...out, leave, arrive: end, minutes: mode.type === 'park_ride' ? Math.round((end - leave) / MINUTE) : Math.round(ride), late: Math.max(0, Math.round((end - deadline) / MINUTE)), traffic: typical == null ? 0 : Math.round((mode.type === 'park_ride' ? road : ride) - typical), distance: state?.attributes?.distance };
 }
 
 /** Where rain is forecast, as [from, to]. */
@@ -146,21 +184,23 @@ export function cardModel(hass, config, card) {
   const margin = Math.max(0, Number(config.margin ?? DEFAULTS.margin) || 0);
   const wanted = config.arrive ?? DEFAULTS.arrive;
   const deadline = arrival(hass, wanted, now);
-  const ids = [wanted, config.weather, config.range, ...modes.flatMap((m) => [m.entity, m.duration, m.ride, m.typical, m.walk_before, m.walk_after])].filter((v) => typeof v === 'string' && v.includes('.'));
+  const ids = [wanted, config.weather, config.range, ...modes.flatMap((m) => [m.entity, m.car, m.parking, m.duration, m.ride, m.typical, m.walk_before, m.walk_after])].filter((v) => typeof v === 'string' && v.includes('.'));
   const base = { ids, now, margin, deadline, options: [], flags: [], level: 'na', status: '—', sub: '' };
   if (!modes.length) return { ...base, empty: true };
   if (deadline == null) return { ...base, status: tr(hass, 'no_data') };
   const all = modes.map((mode, i) => option(hass, mode, i, now, deadline, margin));
   const options = all.filter((o) => !o.missing);
-  // The first way of the list that is on time; else the one that arrives first.
-  const best = options.find((o) => !o.late) || [...options].sort((a, b) => a.arrive - b.arrive)[0];
+  if (card) holdFull(options, (card._wasFull ??= new Set()));
+  // The first way of the list that is on time; else the one that arrives first. A full car park leads nowhere.
+  const possible = options.filter((o) => !noSpace(o));
+  const best = possible.find((o) => !o.late) || [...(possible.length ? possible : options)].sort((a, b) => a.arrive - b.arrive)[0];
   const rain = rainWindows(card?._forecast);
   const wait = best ? Math.round((best.leave - now) / MINUTE) : 0;
   const range = hass.states?.[config.range];
   const wet = best && crosses(rain, Math.min(...options.map((o) => o.leave)), deadline);
   return {
     ...base,
-    options: [...options].sort((a, b) => Boolean(a.late) - Boolean(b.late)),
+    options: [...options].sort((a, b) => Boolean(a.late || noSpace(a)) - Boolean(b.late || noSpace(b))),
     missing: all.filter((o) => o.missing),
     best,
     rain,
@@ -169,8 +209,8 @@ export function cardModel(hass, config, card) {
     far: best && best.leave - now > DAY / 2,
     range: known(range) ? formatState(hass, range) : '',
     flags: wet ? ['rain'] : [],
-    level: !best ? 'na' : best.late || wait <= 0 ? 'al' : wait <= SOON ? 'wa' : 'in',
-    status: !best ? tr(hass, 'no_data') : wait <= 0 ? tr(hass, 'leave_now') : tr(hass, 'leave_at', { t: clock(hass, best.leave) }),
+    level: !best ? 'na' : best.late || best.park?.full || wait <= 0 ? 'al' : wait <= SOON ? 'wa' : 'in',
+    status: !best ? tr(hass, 'no_data') : best.park?.full ? tr(hass, best.park.closed ? 'closed' : 'full') : wait <= 0 ? tr(hass, 'leave_now') : tr(hass, 'leave_at', { t: clock(hass, best.leave) }),
     sub: [tr(hass, 'arrive_at', { t: clock(hass, deadline) }), margin && tr(hass, 'margin', { n: margin })].filter(Boolean).join(' · '),
   };
 }

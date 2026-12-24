@@ -1,6 +1,6 @@
 import { ICONS } from "./core.js";
 import { act, disc, esc, fmt, icon, locale, tag, tr } from "./helpers.js";
-import { KINDS, MINUTE, clock, crosses, zoneOf } from "./model.js";
+import { KINDS, MINUTE, boards, clock, crosses, zoneOf } from "./model.js";
 
 // ── What the card shows ──────────────────────────────────────────────────────
 export const editorFields = () => [
@@ -16,7 +16,7 @@ export const editorFields = () => [
   { name: 'timeline', selector: { boolean: {} } },
 ];
 
-export const nameOf = (hass, o) => o.name || [tr(hass, o.type), o.type === 'transit' ? o.line : ''].filter(Boolean).join(' ');
+export const nameOf = (hass, o) => o.name || [tr(hass, o.type), o.type === 'transit' ? o.line : o.type === 'park_ride' ? hass.states?.[o.parking]?.attributes?.name : ''].filter(Boolean).join(' ');
 export const pictogram = (o) => o.icon?.replace(/^mdi:/, '') || KINDS[o.type][0];
 export const spell = (hass, n) => (n < 60 ? `${fmt(hass, n)} min` : `${fmt(hass, Math.floor(n / 60))} h ${String(n % 60).padStart(2, '0')}`);
 
@@ -25,7 +25,7 @@ export function verdict(hass, m) {
   const share = Math.max(0, Math.min(1, m.wait / 60));
   const length = 2 * Math.PI * 46;
   const day = new Intl.DateTimeFormat(locale(hass), { weekday: 'long', timeZone: zoneOf(hass) }).format(o.leave);
-  const [head, big] = m.wait <= 0 ? [o.late ? tr(hass, 'late', { n: o.late }) : tr(hass, 'arrival', { t: clock(hass, o.arrive) }), tr(hass, 'leave_now')] : m.far || m.wait >= 120 ? [m.far ? day : tr(hass, 'leave'), clock(hass, o.leave)] : [tr(hass, 'leave_in'), spell(hass, m.wait)];
+  const [head, big] = o.park?.full ? [spaces(hass, o.park), clock(hass, o.leave)] : m.wait <= 0 ? [o.late ? tr(hass, 'late', { n: o.late }) : tr(hass, 'arrival', { t: clock(hass, o.arrive) }), tr(hass, 'leave_now')] : m.far || m.wait >= 120 ? [m.far ? day : tr(hass, 'leave'), clock(hass, o.leave)] : [tr(hass, 'leave_in'), spell(hass, m.wait)];
   const line = m.wait > 0 && !m.far && m.wait < 120 ? `${nameOf(hass, o)} · ${clock(hass, o.leave)}` : nameOf(hass, o);
   return `<div class="tl row sb ${m.level}" style="padding:12px 14px"><div class="col"><span class="sm">${esc(head)}</span><span class="xl ctx">${esc(big)}</span><span class="nm">${esc(line)}</span></div>
     <span class="dial"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="46" fill="none" stroke="var(--trk)" stroke-width="9"/><circle cx="56" cy="56" r="46" fill="none" stroke="var(--c)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${share ? (length * share).toFixed(1) : 0} ${length.toFixed(1)}" transform="rotate(-90 56 56)"${share ? '' : ' opacity="0"'}/></svg><span class="col">${icon(pictogram(o))}<b>${esc(spell(hass, o.minutes))}</b></span></span></div>`;
@@ -55,10 +55,15 @@ export function timeline(hass, m) {
     s += `<svg x="4" y="${y + 3}" width="24" height="24" viewBox="0 0 24 24"><path fill="var(--tx)" d="${ICONS[pictogram(o)] || ICONS[KINDS[o.type][0]]}"/></svg><text x="34" y="${y + 20}" font-size="13" font-weight="500" fill="var(--tx)">${esc(tr(hass, `${o.type}_s`))}</text>`;
     o.parts.forEach(([a, b, color, kind], k) => {
       const width = Math.max(2, x(b) - x(a) - 2);
+      // The disc of the car park covers the end of the drive and the start of what follows.
+      const hidden = o.park && a === o.parked ? 11 : 0;
+      const room = width - hidden - (o.park && kind === 'drive' ? 11 : 0);
       const last = o.late && k === o.parts.length - 1;
-      const text = kind ? [o.type === 'transit' && o.line, spell(hass, Math.round((b - a) / MINUTE))].filter(Boolean).join(' · ') : String(Math.round((b - a) / MINUTE));
-      s += `<rect x="${x(a)}" y="${y}" width="${width.toFixed(1)}" height="30" rx="${Math.min(7, width / 2).toFixed(1)}" fill="${last ? '#a3241b' : color}"/>${width > text.length * 7 + 6 ? `<text x="${(x(a) + width / 2).toFixed(1)}" y="${y + 19}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${esc(text)}</text>` : ''}`;
+      const long = kind ? [kind === 'ride' && boards(o) && o.line, spell(hass, Math.round((b - a) / MINUTE))].filter(Boolean).join(' · ') : String(Math.round((b - a) / MINUTE));
+      const text = long.length * 7 + 6 < room ? long : long.replace(/ min$/, '');
+      s += `<rect x="${x(a)}" y="${y}" width="${width.toFixed(1)}" height="30" rx="${Math.min(7, width / 2).toFixed(1)}" fill="${last ? '#a3241b' : color}"/>${room > text.length * 7 + (text === long ? 6 : 2) ? `<text x="${(x(a) + hidden + room / 2).toFixed(1)}" y="${y + 19}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${esc(text)}</text>` : ''}`;
     });
+    if (o.park) s += `<circle cx="${x(o.parked)}" cy="${y + 15}" r="11" fill="${{ ok: '#2e7d32', wa: '#8a5600', al: '#a3241b' }[o.park.level]}" stroke="var(--tl)" stroke-width="2.5"/><text x="${x(o.parked)}" y="${y + 20}" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">P</text>`;
   });
   if (m.now >= from && m.now <= to) {
     const at = x(m.now);
@@ -69,16 +74,26 @@ export function timeline(hass, m) {
   }
   s += `<path d="M${x(m.deadline)} 22V${bottom}" stroke="#2e8b3d" stroke-width="2.4" stroke-dasharray="5 4"/>`;
   const key = (cls, text) => `<span class="row" style="gap:5px"><i class="key ${cls}"></i>${esc(text)}</span>`;
-  const legend = [key('goal', tr(hass, 'arrive')), m.options.some((o) => o.parts.length > 1) && key('foot', tr(hass, 'on_foot')), m.rain.some(([a, b]) => a < to && b > from) && key('wet', tr(hass, 'rain')), m.options.some((o) => o.late) && key('late', tr(hass, 'too_late'))].filter(Boolean);
+  const legend = [key('goal', tr(hass, 'arrive')), m.options.some((o) => o.parts.some((p) => !p[3])) && key('foot', tr(hass, 'on_foot')), m.rain.some(([a, b]) => a < to && b > from) && key('wet', tr(hass, 'rain')), m.options.some((o) => o.late) && key('late', tr(hass, 'too_late'))].filter(Boolean);
   return `<div class="tl time"><svg class="line" viewBox="0 0 484 ${bottom + 4}" role="img" aria-label="${esc(m.options.map((o) => `${nameOf(hass, o)}: ${clock(hass, o.leave)} → ${clock(hass, o.arrive)}`).join(', '))}">${s}</svg><div class="row wrap sm" style="gap:6px 14px;padding-top:6px">${legend.join('')}<span class="gr"></span>${m.range ? `<span class="row" style="gap:4px">${icon('gas-station')}${esc(m.range)}</span>` : ''}</div></div>`;
+}
+
+/** What a car park has left, in words. */
+export const spaces = (hass, park, short) => (park.closed ? tr(hass, 'closed') : park.full ? tr(hass, 'full') : tr(hass, park.total && !short ? 'spaces' : 'free', { n: fmt(hass, park.free), t: fmt(hass, park.total) }));
+
+/** The gauge of a car park: six segments, one at least while a space is left; the words alone without its capacity. */
+export function gauge(hass, park) {
+  const on = park.full ? 0 : Math.max(1, Math.min(6, Math.round((park.free / park.total) * 6)));
+  const bar = park.total ? `<span class="segs">${[1, 2, 3, 4, 5, 6].map((k) => `<i${k <= on ? ' class="on"' : ''}></i>`).join('')}</span>` : '';
+  return `<span class="row wrap ${park.level}" style="gap:0 10px;padding-top:2px">${bar}<span class="sm ctx" style="font-weight:500">${esc(spaces(hass, park))}</span></span>`;
 }
 
 export function way(hass, m, o) {
   const distance = o.distance == null ? '' : Number.isFinite(Number(o.distance)) ? `${fmt(hass, Number(o.distance), 1)} km` : String(o.distance);
   const wet = ['bike', 'walk'].includes(o.type) && crosses(m.rain, o.leave, o.arrive);
-  const start = o.parts.find((p) => p[3])[0];
+  const start = o.parts.find((p) => p[3] !== 'drive' && p[3])[0];
   const facts = [
-    o.type === 'transit' && !o.estimated && `${clock(hass, start)}${o.realtime ? ` (${tr(hass, 'realtime')})` : ''}`,
+    boards(o) && !o.estimated && `${o.type === 'park_ride' && o.line ? tr(hass, 'line_at', { l: o.line, t: clock(hass, start) }) : clock(hass, start)}${o.realtime ? ` (${tr(hass, 'realtime')})` : ''}`,
     o.estimated && tr(hass, 'estimated'),
     o.delay > 0 && tr(hass, 'delay', { n: Math.round(o.delay) }),
     hass.states?.[o.entity]?.attributes?.route,
@@ -87,8 +102,8 @@ export function way(hass, m, o) {
     wet && tr(hass, 'rain_way'),
     o.late > 0 && tr(hass, 'late', { n: o.late }),
   ];
-  const level = o.late ? 'al' : o === m.best ? (m.level === 'al' ? 'al' : m.level) : KINDS[o.type][2];
-  return `<button class="tl row ${level}${o === m.best ? ' tlo' : ''}" ${act('more', o.entity || '')}>${disc(pictogram(o), level)}<span class="col gr"><span class="nm">${esc(nameOf(hass, o))}</span><span class="sm">${esc(facts.filter(Boolean).join(' · '))}</span></span><span class="col" style="align-items:flex-end;flex:none"><span class="hour">${esc(clock(hass, o.leave))}</span><span class="sm">${esc(tr(hass, 'arrival', { t: clock(hass, o.arrive) }))}</span></span></button>`;
+  const level = o.late || o.park?.full ? 'al' : o === m.best ? (m.level === 'al' ? 'al' : m.level) : KINDS[o.type][2];
+  return `<button class="tl row ${level}${o === m.best ? ' tlo' : ''}" ${act('more', (o.park && o.parking) || o.entity || '')}>${disc(pictogram(o), level)}<span class="col gr"><span class="nm">${esc(nameOf(hass, o))}</span><span class="sm">${esc(facts.filter(Boolean).join(' · '))}</span>${o.park ? gauge(hass, o.park) : ''}</span><span class="col" style="align-items:flex-end;flex:none"><span class="hour">${esc(clock(hass, o.leave))}</span><span class="sm">${esc(tr(hass, 'arrival', { t: clock(hass, o.arrive) }))}</span></span></button>`;
 }
 
 export function cardBody(hass, m, config) {
@@ -101,7 +116,7 @@ export function miniBody(hass, m) {
   const first = Math.min(...m.options.map((o) => o.leave));
   const rain = m.rain.find(([a, b]) => a < m.deadline && b > first);
   const wet = rain ? tag(rain[0] <= first ? tr(hass, 'rain') : tr(hass, 'rain_at', { t: clock(hass, rain[0]) }), 'in') : '';
-  return `<div class="mi wrap" style="gap:4px 14px">${m.options.map((o) => `<span class="row nm ${o.late ? 'al' : KINDS[o.type][2]}" style="gap:6px"><span class="ctx row">${icon(pictogram(o))}</span><span${o.late ? ' class="ctx"' : ''}>${esc(clock(hass, o.leave))}</span></span>`).join('')}<span class="gr"></span>${wet}</div>`;
+  return `<div class="mi wrap" style="gap:4px 14px">${m.options.map((o) => `<span class="row nm ${o.late || o.park?.full ? 'al' : KINDS[o.type][2]}" style="gap:6px"><span class="ctx row">${icon(pictogram(o))}</span><span${o.late ? ' class="ctx"' : ''}>${esc(clock(hass, o.leave))}</span>${o.park ? tag(spaces(hass, o.park, true), o.park.level) : ''}</span>`).join('')}<span class="gr"></span>${wet}</div>`;
 }
 
 export function cardAct() {}
