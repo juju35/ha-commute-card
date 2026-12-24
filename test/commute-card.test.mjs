@@ -273,6 +273,22 @@ test('park and ride: a car park full or closed now does not rule out the trip of
   }
 });
 
+test('park and ride: a car park that was full comes back from three free spaces, not at the first one', () => {
+  const card = render(lot('0'), { config: PARK });
+  const next = (state) => {
+    card.hass = lot(state);
+    return html(card).match(/class="xl ctx">[^<]*<\/span><span class="nm">([^<]*)/)[1];
+  };
+  assert.equal(next('1'), 'Car · 08:22');
+  // Its spaces are told all the same.
+  assert.match(html(card), /1 free of 300/);
+  assert.equal(next('0'), 'Car · 08:22');
+  assert.equal(next('2'), 'Car · 08:22');
+  assert.equal(next('3'), 'P+R · 08:17');
+  // Never full since: its last spaces count.
+  assert.equal(next('1'), 'P+R · 08:17');
+});
+
 test('park and ride: the traffic is the one of the drive', () => {
   const traffic = (typical) => html(render(hass(), { config: { modes: [{ ...PARK_RIDE, typical }] } }));
   assert.match(traffic(9), /\+3 min of traffic/);

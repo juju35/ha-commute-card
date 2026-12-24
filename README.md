@@ -187,7 +187,7 @@ modes:
     entity: sensor.home_to_work
 ```
 
-The gauge is green, amber under 10 % of free spaces (under 10 spaces without a `capacity`), red when the car park is full. Full or closed, the way goes last and the card counts down to the next one, until a space is free again. The spaces are those free **now**, not when you get there: they are only looked at in the hour before leaving. When the sensor has no data, the way stays, without its gauge.
+The gauge is green, amber under 10 % of free spaces (under 10 spaces without a `capacity`), red when the car park is full. Full or closed, the way goes last and the card counts down to the next one, until three spaces are free again: one car that leaves is not enough to change its mind. The spaces are those free **now**, not when you get there: they are only looked at in the hour before leaving. When the sensor has no data, the way stays, without its gauge.
 
 ### Options reference
 

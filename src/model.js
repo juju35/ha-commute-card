@@ -7,6 +7,8 @@ export const DAY = 24 * 60 * MINUTE;
 export const SOON = 10;
 // The free spaces of a car park only count this many minutes before leaving: full or closed now says nothing of tomorrow.
 export const PARKING_AHEAD = 60;
+// Once full, a car park is proposed again from this many free spaces: the card does not go back and forth around zero.
+export const FREE_AGAIN = 3;
 // The ways of travelling: their pictogram, colour in the timeline and level at rest.
 export const KINDS = { car: ['car', '#1565c0', 'in'], transit: ['bus', '#0e7a72', 'ok'], park_ride: ['parking', '#0e7a72', 'in'], bike: ['bike', '#4b6b2f', 'na'], walk: ['walk', '#6b7278', 'na'] };
 export const TRAVEL = ['waze_travel_time', 'google_travel_time', 'here_travel_time'];
@@ -104,6 +106,19 @@ export function carPark(state) {
   return { free, total, closed, full, level: full ? 'al' : free < (total ? total * 0.1 : 10) ? 'wa' : 'ok' };
 }
 
+/** Marks the car parks that were full and have hardly any space again; the card remembers them (`seen`) while it is on the page. */
+export function holdFull(options, seen) {
+  for (const { parking, park } of options) {
+    if (!parking) continue;
+    if (park?.full) seen.add(parking);
+    else if (!park || park.free >= FREE_AGAIN) seen.delete(parking);
+    else park.held = seen.has(parking);
+  }
+}
+
+/** A car park that leads nowhere for now. */
+export const noSpace = (o) => Boolean(o.park?.full || o.park?.held);
+
 /** One way to go: when to leave at the latest, when it arrives, its parts, and how late it is. */
 export function option(hass, mode, i, now, deadline, margin) {
   const target = deadline - margin * MINUTE;
@@ -175,8 +190,9 @@ export function cardModel(hass, config, card) {
   if (deadline == null) return { ...base, status: tr(hass, 'no_data') };
   const all = modes.map((mode, i) => option(hass, mode, i, now, deadline, margin));
   const options = all.filter((o) => !o.missing);
+  if (card) holdFull(options, (card._wasFull ??= new Set()));
   // The first way of the list that is on time; else the one that arrives first. A full car park leads nowhere.
-  const possible = options.filter((o) => !o.park?.full);
+  const possible = options.filter((o) => !noSpace(o));
   const best = possible.find((o) => !o.late) || [...(possible.length ? possible : options)].sort((a, b) => a.arrive - b.arrive)[0];
   const rain = rainWindows(card?._forecast);
   const wait = best ? Math.round((best.leave - now) / MINUTE) : 0;
@@ -184,7 +200,7 @@ export function cardModel(hass, config, card) {
   const wet = best && crosses(rain, Math.min(...options.map((o) => o.leave)), deadline);
   return {
     ...base,
-    options: [...options].sort((a, b) => Boolean(a.late || a.park?.full) - Boolean(b.late || b.park?.full)),
+    options: [...options].sort((a, b) => Boolean(a.late || noSpace(a)) - Boolean(b.late || noSpace(b))),
     missing: all.filter((o) => o.missing),
     best,
     rain,
