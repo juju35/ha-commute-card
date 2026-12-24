@@ -32,7 +32,7 @@ function load() {
   return { context, registry };
 }
 
-import { MODES, mockHass, NOW } from '../scripts/screenshots/mock.mjs';
+import { MODES, mockHass, NOW, PARK_RIDE } from '../scripts/screenshots/mock.mjs';
 
 const T = 60000;
 const CONFIG = { modes: MODES, range: 'sensor.car_range' };
@@ -232,6 +232,54 @@ test('names and colours of the configuration are escaped', () => {
 
 test('timeline: false leaves the countdown and the list', () => {
   assert.doesNotMatch(html(render(hass(), { config: { timeline: false } })), /class="line"/);
+});
+
+const PARK = { modes: [PARK_RIDE, ...MODES] };
+const lot = (state, attributes = { capacity: 300 }) => hass({ 'sensor.north_gate_spaces': { state, attributes } });
+
+test('park and ride: the drive, the free spaces, the metro and the walks', () => {
+  const h = html(render(hass(), { config: PARK }));
+  // 12 min by car, 4 on foot, the 8:33 metro for 14 min, 6 on foot.
+  assert.match(h, /Leave in<\/span><span class="xl ctx">14 min<\/span><span class="nm">P\+R North Gate · 08:17/);
+  assert.match(h, /<b>36 min<\/b>/);
+  assert.match(h, /line A at 08:33 \(real time\).*142 free of 300.*08:17.*arrive 08:53/s);
+  assert.equal(h.match(/<i class="on">/g).length, 3);
+  assert.match(h, /data-arg="sensor\.north_gate_spaces"/);
+  assert.match(html(render(hass(), { config: PARK, type: 'commute-mini-card' })), /08:17<\/span><span class="pl ok"><span>142 free/);
+});
+
+test('park and ride: amber when little is left, the next way when full or closed', () => {
+  const low = html(render(lot('18'), { config: PARK }));
+  assert.match(low, /P\+R · 08:17/);
+  assert.match(low, /row wrap wa".*18 free of 300/s);
+  for (const [state, attributes, word] of [['0', { capacity: 300 }, 'Full'], ['20', { capacity: 300, open: false }, 'Closed'], ['unknown', { open: false }, 'No data']]) {
+    const h = html(render(lot(state, attributes), { config: PARK }));
+    if (word === 'No data') assert.match(h, /P\+R · 08:17/);
+    else {
+      assert.match(h, /class="nm">Car · 08:22/, word);
+      assert.match(h, new RegExp(`class="pl|row wrap al".*${word}`, 's'));
+      // It goes last.
+      assert.ok(h.lastIndexOf('>P+R<') > h.lastIndexOf('>Bike<'), word);
+    }
+  }
+  // Nowhere else to go: the card says why.
+  assert.match(html(render(lot('0'), { config: { modes: [PARK_RIDE] } })), /<span class="sm">Full<\/span><span class="xl ctx">08:17/);
+});
+
+test('park and ride: an outage of the car park is not a full one; no drive, no way', () => {
+  const h = html(render(lot('unavailable'), { config: PARK }));
+  assert.match(h, /P\+R · 08:17/);
+  assert.doesNotMatch(h, /class="segs"|free|Full/);
+  // Without its capacity: the number alone.
+  const bare = html(render(lot('42', {}), { config: PARK }));
+  assert.match(bare, />42 free</);
+  assert.doesNotMatch(bare, /class="segs"/);
+  assert.match(html(render(hass({ 'sensor.home_to_north_gate': { state: 'unavailable', attributes: {} } }), { config: PARK })), />P\+R North Gate<\/span><span class="pl na"><span>No data/);
+});
+
+test('park and ride: a metro that leaves before the car can be parked is not taken', () => {
+  // 8:25: the drive and the walk lead to the platform at 8:41 at the earliest.
+  assert.match(html(render(hass(), { config: { modes: [PARK_RIDE] }, later: 22 })), /line A at 08:41/);
 });
 
 test('mini card: the time of each way, and the rain', () => {

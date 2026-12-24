@@ -6,6 +6,7 @@ export const MORE_STYLES = `
   .dial .col { position: absolute; inset: 0; align-items: center; justify-content: center; font-size: 14px; line-height: 18px; white-space: nowrap; --mdc-icon-size: 32px; }
   .line { display: block; width: 100%; }
   .wet { fill: #1e88e5; fill-opacity: .15; }
+  .segs { display: flex; gap: 3px; flex: 0 1 147px; min-width: 0; } .segs i { flex: 1 1 0; min-width: 0; height: 6px; border-radius: 3px; background: var(--trk); } .segs i.on { background: var(--c); }
   .key { width: 12px; height: 12px; border-radius: 3px; } .key.foot { background: #6b7278; } .key.wet { background: rgba(30,136,229,.35); } .key.late { background: #a3241b; } .key.goal { width: 0; border-left: 2.4px dashed #2e8b3d; border-radius: 0; }
   .scene .r { display: none; } .f-rain .scene .r { display: inline; }
   .drop { animation: drop 1s linear infinite; } @keyframes drop { from { transform: translateY(-2px); opacity: 1; } to { transform: translateY(6px); opacity: 0; } }
