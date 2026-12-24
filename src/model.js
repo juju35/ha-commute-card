@@ -5,6 +5,8 @@ export const MINUTE = 60000;
 export const DAY = 24 * 60 * MINUTE;
 // Under this many minutes before leaving, the card turns amber.
 export const SOON = 10;
+// The free spaces of a car park only count this many minutes before leaving: full or closed now says nothing of tomorrow.
+export const PARKING_AHEAD = 60;
 // The ways of travelling: their pictogram, colour in the timeline and level at rest.
 export const KINDS = { car: ['car', '#1565c0', 'in'], transit: ['bus', '#0e7a72', 'ok'], park_ride: ['parking', '#0e7a72', 'in'], bike: ['bike', '#4b6b2f', 'na'], walk: ['walk', '#6b7278', 'na'] };
 export const TRAVEL = ['waze_travel_time', 'google_travel_time', 'here_travel_time'];
@@ -94,9 +96,9 @@ export const boards = (mode) => mode.type === 'transit' || mode.type === 'park_r
 
 /** The free spaces of a car park: null when its sensor says nothing, so that an outage never passes for a full one. */
 export function carPark(state) {
-  const closed = state?.attributes?.open === false;
+  const closed = state?.attributes?.open === false && state.state !== 'unavailable';
   const free = numeric(state);
-  if (free == null && !(closed && known(state))) return null;
+  if (free == null && !closed) return null;
   const total = Math.max(0, Number(state.attributes?.capacity) || 0);
   const full = closed || free <= 0;
   return { free, total, closed, full, level: full ? 'al' : free < (total ? total * 0.1 : 10) ? 'wa' : 'ok' };
@@ -114,7 +116,6 @@ export function option(hass, mode, i, now, deadline, margin) {
   const road = mode.type === 'park_ride' ? minutes(hass, mode.car) : 0;
   if (ride == null || road == null) return { ...out, missing: true };
   const drive = Math.round(road) * MINUTE;
-  if (mode.type === 'park_ride') out.park = carPark(hass.states?.[mode.parking]);
   const length = Math.round(ride) * MINUTE;
   let start = target - after - length;
   if (boards(mode)) {
@@ -137,13 +138,14 @@ export function option(hass, mode, i, now, deadline, margin) {
   const color = KINDS[mode.type][1];
   if (mode.type === 'park_ride') {
     out.parked = leave + drive;
+    if (leave - now <= PARKING_AHEAD * MINUTE) out.park = carPark(hass.states?.[mode.parking]);
     out.parts.push([leave, out.parked, KINDS.car[1], 'drive']);
   }
   if (before) out.parts.push([leave + drive, start, KINDS.walk[1], '']);
   out.parts.push([start, start + length, mode.color && /^#[0-9a-f]{3,8}$/i.test(mode.color) ? mode.color : color, 'ride']);
   if (after) out.parts.push([start + length, end, KINDS.walk[1], '']);
   const typical = minutes(hass, mode.typical);
-  return { ...out, leave, arrive: end, minutes: mode.type === 'park_ride' ? Math.round((end - leave) / MINUTE) : Math.round(ride), late: Math.max(0, Math.round((end - deadline) / MINUTE)), traffic: typical == null ? 0 : Math.round(ride - typical), distance: state?.attributes?.distance };
+  return { ...out, leave, arrive: end, minutes: mode.type === 'park_ride' ? Math.round((end - leave) / MINUTE) : Math.round(ride), late: Math.max(0, Math.round((end - deadline) / MINUTE)), traffic: typical == null ? 0 : Math.round((mode.type === 'park_ride' ? road : ride) - typical), distance: state?.attributes?.distance };
 }
 
 /** Where rain is forecast, as [from, to]. */
@@ -192,7 +194,7 @@ export function cardModel(hass, config, card) {
     range: known(range) ? formatState(hass, range) : '',
     flags: wet ? ['rain'] : [],
     level: !best ? 'na' : best.late || best.park?.full || wait <= 0 ? 'al' : wait <= SOON ? 'wa' : 'in',
-    status: !best ? tr(hass, 'no_data') : wait <= 0 ? tr(hass, 'leave_now') : tr(hass, 'leave_at', { t: clock(hass, best.leave) }),
+    status: !best ? tr(hass, 'no_data') : best.park?.full ? tr(hass, best.park.closed ? 'closed' : 'full') : wait <= 0 ? tr(hass, 'leave_now') : tr(hass, 'leave_at', { t: clock(hass, best.leave) }),
     sub: [tr(hass, 'arrive_at', { t: clock(hass, deadline) }), margin && tr(hass, 'margin', { n: margin })].filter(Boolean).join(' · '),
   };
 }

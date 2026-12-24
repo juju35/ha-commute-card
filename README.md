@@ -167,7 +167,7 @@ illustration_theme: auto
 | `parking` | `park_ride`: the sensor of the free spaces |
 | `line` | `transit`, `park_ride`: only this line, when the sensor has several |
 | `walk_before`, `walk_after` | Minutes on foot before and after (to the stop, from the car park), or a sensor |
-| `typical` | Minutes without traffic: the difference is shown |
+| `typical` | Minutes without traffic: the difference is shown (`park_ride`: of the drive) |
 | `name`, `icon`, `color` | A name, an `mdi:` icon and a `#rrggbb` colour of your own |
 
 The first way that arrives on time is the one the card counts down to: put your favourite first.
@@ -187,7 +187,7 @@ modes:
     entity: sensor.home_to_work
 ```
 
-The gauge is green, amber under 10 % of free spaces, red when the car park is full. Full or closed, the way goes last and the card counts down to the next one, until a space is free again. The spaces are those free **now**, not when you get there. When the sensor has no data, the way stays, without its gauge.
+The gauge is green, amber under 10 % of free spaces (under 10 spaces without a `capacity`), red when the car park is full. Full or closed, the way goes last and the card counts down to the next one, until a space is free again. The spaces are those free **now**, not when you get there: they are only looked at in the hour before leaving. When the sensor has no data, the way stays, without its gauge.
 
 ### Options reference
 

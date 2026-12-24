@@ -55,12 +55,13 @@ export function timeline(hass, m) {
     s += `<svg x="4" y="${y + 3}" width="24" height="24" viewBox="0 0 24 24"><path fill="var(--tx)" d="${ICONS[pictogram(o)] || ICONS[KINDS[o.type][0]]}"/></svg><text x="34" y="${y + 20}" font-size="13" font-weight="500" fill="var(--tx)">${esc(tr(hass, `${o.type}_s`))}</text>`;
     o.parts.forEach(([a, b, color, kind], k) => {
       const width = Math.max(2, x(b) - x(a) - 2);
-      // The disc of the car park covers the end of the drive.
-      const room = width - (kind === 'drive' && o.park ? 11 : 0);
+      // The disc of the car park covers the end of the drive and the start of what follows.
+      const hidden = o.park && a === o.parked ? 11 : 0;
+      const room = width - hidden - (o.park && kind === 'drive' ? 11 : 0);
       const last = o.late && k === o.parts.length - 1;
       const long = kind ? [kind === 'ride' && boards(o) && o.line, spell(hass, Math.round((b - a) / MINUTE))].filter(Boolean).join(' · ') : String(Math.round((b - a) / MINUTE));
       const text = long.length * 7 + 6 < room ? long : long.replace(/ min$/, '');
-      s += `<rect x="${x(a)}" y="${y}" width="${width.toFixed(1)}" height="30" rx="${Math.min(7, width / 2).toFixed(1)}" fill="${last ? '#a3241b' : color}"/>${room > text.length * 7 + (text === long ? 6 : 2) ? `<text x="${(x(a) + room / 2).toFixed(1)}" y="${y + 19}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${esc(text)}</text>` : ''}`;
+      s += `<rect x="${x(a)}" y="${y}" width="${width.toFixed(1)}" height="30" rx="${Math.min(7, width / 2).toFixed(1)}" fill="${last ? '#a3241b' : color}"/>${room > text.length * 7 + (text === long ? 6 : 2) ? `<text x="${(x(a) + hidden + room / 2).toFixed(1)}" y="${y + 19}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${esc(text)}</text>` : ''}`;
     });
     if (o.park) s += `<circle cx="${x(o.parked)}" cy="${y + 15}" r="11" fill="${{ ok: '#2e7d32', wa: '#8a5600', al: '#a3241b' }[o.park.level]}" stroke="var(--tl)" stroke-width="2.5"/><text x="${x(o.parked)}" y="${y + 20}" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">P</text>`;
   });

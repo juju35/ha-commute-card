@@ -252,18 +252,31 @@ test('park and ride: amber when little is left, the next way when full or closed
   const low = html(render(lot('18'), { config: PARK }));
   assert.match(low, /P\+R · 08:17/);
   assert.match(low, /row wrap wa".*18 free of 300/s);
-  for (const [state, attributes, word] of [['0', { capacity: 300 }, 'Full'], ['20', { capacity: 300, open: false }, 'Closed'], ['unknown', { open: false }, 'No data']]) {
+  for (const [state, attributes, word] of [['0', { capacity: 300 }, 'Full'], ['20', { capacity: 300, open: false }, 'Closed'], ['unknown', { open: false }, 'Closed']]) {
     const h = html(render(lot(state, attributes), { config: PARK }));
-    if (word === 'No data') assert.match(h, /P\+R · 08:17/);
-    else {
-      assert.match(h, /class="nm">Car · 08:22/, word);
-      assert.match(h, new RegExp(`class="pl|row wrap al".*${word}`, 's'));
-      // It goes last.
-      assert.ok(h.lastIndexOf('>P+R<') > h.lastIndexOf('>Bike<'), word);
-    }
+    assert.match(h, /class="nm">Car · 08:22/, word);
+    assert.match(h, new RegExp(`class="row wrap al"[^>]*>(?:<span class="segs">(?:<i></i>){6}</span>)?<span[^>]*>${word}<`));
+    // It goes last.
+    assert.ok(h.lastIndexOf('>P+R<') > h.lastIndexOf('>Bike<'), word);
   }
   // Nowhere else to go: the card says why.
-  assert.match(html(render(lot('0'), { config: { modes: [PARK_RIDE] } })), /<span class="sm">Full<\/span><span class="xl ctx">08:17/);
+  const alone = render(lot('0'), { config: { modes: [PARK_RIDE] } });
+  assert.deepEqual(status(alone), ['al', 'Full']);
+  assert.match(html(alone), /<span class="sm">Full<\/span><span class="xl ctx">08:17/);
+});
+
+test('park and ride: a car park full or closed now does not rule out the trip of tomorrow', () => {
+  for (const attributes of [{ capacity: 300 }, { capacity: 300, open: false }]) {
+    const h = html(render(lot('0', attributes), { config: PARK, later: 120 }));
+    assert.match(h, /class="nm">P\+R</);
+    assert.doesNotMatch(h, /class="segs"|Full|Closed/);
+  }
+});
+
+test('park and ride: the traffic is the one of the drive', () => {
+  const traffic = (typical) => html(render(hass(), { config: { modes: [{ ...PARK_RIDE, typical }] } }));
+  assert.match(traffic(9), /\+3 min of traffic/);
+  assert.doesNotMatch(traffic(12), /of traffic/);
 });
 
 test('park and ride: an outage of the car park is not a full one; no drive, no way', () => {
