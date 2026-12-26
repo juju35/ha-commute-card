@@ -1,6 +1,6 @@
 {
   "name": "ha-commute-card",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Commute card for Home Assistant: when to leave to be on time, by car, public transport, bike or on foot, with the traffic, the next departures and the rain, under an animated banner.",
   "repository": {
     "type": "git",
