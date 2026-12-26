@@ -2,6 +2,7 @@
 // there, although <ha-card> renders its slot after the card's own layout reads, and the focused button keeps the focus.
 // Without the browser's scroll anchoring, which hides the jump in Chromium.
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { after, test } from "node:test";
 
 let harness;
@@ -10,10 +11,11 @@ try {
   harness = await import("../scripts/screenshots/harness.mjs");
   list = await import("../scripts/screenshots/list.mjs");
 } catch {}
-const browser = await harness?.launch({ anyChromium: true }).catch(() => null);
+const built = existsSync(new URL("../dist/commute-card.js", import.meta.url));
+const browser = built ? await harness?.launch({ anyChromium: true }).catch(() => null) : null;
 after(() => browser?.close());
 
-test("a redraw keeps the scroll position and the focus", { skip: !browser && "no Chromium" }, async () => {
+test("a redraw keeps the scroll position and the focus", { skip: !browser && (built ? "no Chromium" : "not built") }, async () => {
   for (const tag of ["commute-card", "commute-mini-card"]) {
     const page = await harness.openPage(browser, { theme: "light", width: 460 });
     await page.setViewportSize({ width: 500, height: 400 });
