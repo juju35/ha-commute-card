@@ -28,9 +28,14 @@ const THEMES = {
 const COMMON = { "--primary-color": "#03a9f4", "--success-color": "#43a047", "--warning-color": "#ffa600", "--error-color": "#db4437" };
 
 const HA_CARD = `customElements.define("ha-card", class extends HTMLElement {
-  constructor() {
-    super();
-    this.attachShadow({ mode: "open" }).innerHTML =
+  // Like Home Assistant's (Lit): its slot comes a moment after it enters the page.
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    this.attachShadow({ mode: "open" });
+    this.updateComplete = Promise.resolve().then(() => this._draw());
+  }
+  _draw() {
+    this.shadowRoot.innerHTML =
       "<style>:host{display:block;background:var(--ha-card-background,var(--card-background-color));" +
       "border-radius:var(--ha-card-border-radius,12px);border:1px solid var(--divider-color);color:var(--primary-text-color);overflow:hidden}</style><slot></slot>";
   }

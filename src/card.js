@@ -157,6 +157,28 @@ export class CommuteCard extends HTMLElement {
     this._render();
   }
 
+  // Writes the card, the same <ha-card> from one draw to the next: a new one stays empty until its own first render, a
+  // moment later, and measuring the status pill or giving the focus back in between would lay the page out without the
+  // card, which moves its scroll position.
+  _fill(html) {
+    const root = this.shadowRoot;
+    const card = root.querySelector('ha-card');
+    const next = card && document.createElement('template');
+    if (next) next.innerHTML = html;
+    const fresh = next?.content.querySelector('ha-card');
+    if (!fresh) {
+      root.innerHTML = html;
+      return;
+    }
+    for (const { name } of [...card.attributes]) card.removeAttribute(name);
+    for (const { name, value } of fresh.attributes) card.setAttribute(name, value);
+    card.replaceChildren(...fresh.childNodes);
+    const nodes = [...next.content.childNodes];
+    for (const node of [...root.childNodes]) if (node !== card) node.remove();
+    card.before(...nodes.slice(0, nodes.indexOf(fresh)));
+    card.after(...nodes.slice(nodes.indexOf(fresh) + 1));
+  }
+
   _render() {
     // A form being filled is not drawn again under the fingers.
     if (!this._config || !this._hass || (this._ui.form && this._sig)) return;
@@ -171,7 +193,7 @@ export class CommuteCard extends HTMLElement {
     if (html === this._sig) return;
     this._sig = html;
     const active = this.shadowRoot.activeElement?.dataset?.k;
-    this.shadowRoot.innerHTML = html;
+    this._fill(html);
     this._bind(active);
     this._fitDrawn();
   }
