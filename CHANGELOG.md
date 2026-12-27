@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Header**: the car of the picture is a new, more detailed green one.
+
 ## 1.1.1 - 2026-12-26
 
 ### Fixes
