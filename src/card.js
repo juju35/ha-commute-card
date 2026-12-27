@@ -2,7 +2,7 @@ import { BADGE } from "./core.js";
 import { esc, icon, tr } from "./helpers.js";
 import { cardLeave, cardModel, cardSync } from "./model.js";
 import { cardAct, cardBody, miniBody } from "./view.js";
-import { GROUND, SCENE } from "./scene.js";
+import { groundSvg, sceneSvg } from "./scene.js";
 import { STYLES } from "./styles.js";
 
 // ── Header pill ──────────────────────────────────────────────────────────────
@@ -203,7 +203,7 @@ export class CommuteCard extends HTMLElement {
     const name = this._config.title || model.title || tr(hass, 'title');
     const label = esc(tr(hass, this._zoomed ? 'collapse' : 'expand'));
     const zoom = this.constructor.mini ? `<button class="zoom" title="${label}" aria-label="${label}" aria-expanded="${Boolean(this._zoomed)}" data-k="zoom">${icon(this._zoomed ? 'arrow-collapse' : 'arrow-expand')}</button>` : '';
-    return `<div class="banner ${model.level}${night ? ' night' : ''}${(model.flags || []).map((flag) => ` f-${flag}`).join('')}"><svg class="scene" viewBox="0 0 520 80" aria-hidden="true">${SCENE}</svg><svg class="gnd" viewBox="0 0 520 10" aria-hidden="true">${[0, -520, -1040].map((x) => `<g transform="translate(${x} -80)">${GROUND}</g>`).join('')}</svg>
+    return `<div class="banner ${model.level}${night ? ' night' : ''}${(model.flags || []).map((flag) => ` f-${flag}`).join('')}"><svg class="gnd" viewBox="0 0 520 10" aria-hidden="true">${[0, -520, -1040].map((x) => `<g transform="translate(${x} 0)">${groundSvg(night)}</g>`).join('')}</svg><svg class="scene" viewBox="0 0 520 80" aria-hidden="true">${sceneSvg(night, (model.flags || []).includes('rain'))}</svg>
       <div class="head"><div class="badge">${icon(BADGE)}</div><div class="tt"><div class="trow"><div class="title">${esc(name)}</div><span class="bpill" title="${esc(model.status)}" aria-label="${esc(model.status)}"><span class="bdot"></span><span class="bpt">${esc(model.status)}</span></span></div>${model.sub ? `<div class="subt" title="${esc(model.sub)}">${esc(model.sub)}</div>` : ''}</div></div>${zoom}</div>`;
   }
 

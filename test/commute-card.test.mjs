@@ -342,3 +342,13 @@ test('a refused forecast is asked for again a minute later, once', async () => {
   await draw(1);
   assert.equal(asked, 2);
 });
+
+test('the header: with and without rain, by day and by night', () => {
+  const { context } = load();
+  const draw = (night, rain) => vm.runInContext(`sceneSvg(${night}, ${rain})`, context);
+  const all = [draw(false, false), draw(false, true), draw(true, false), draw(true, true)];
+  assert.equal(new Set(all).size, 4);
+  // No id nor text in the drawing: several cards share a page, and no line of the network is made up.
+  for (const svg of all) assert.doesNotMatch(svg, / id="|<text|NaN|undefined/);
+  assert.deepEqual(all.map((svg) => /class="drop"/.test(svg)), [false, true, false, true]);
+});

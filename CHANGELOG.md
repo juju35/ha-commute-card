@@ -4,6 +4,7 @@
 
 ### Fixes
 - **Header**: the car of the picture is a new, more detailed green one.
+- **Header**: the whole picture is redrawn with more detail, by day and by night: the house, a bus and its stop, a cyclist, the station and the town. When it will rain on the way, the clouds, the drops and the puddles come with it.
 
 ## 1.1.1 - 2026-12-26
 
