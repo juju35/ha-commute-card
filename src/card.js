@@ -4,6 +4,7 @@ import { cardLeave, cardModel, cardSync } from "./model.js";
 import { cardAct, cardBody, miniBody } from "./view.js";
 import { groundSvg, sceneSvg } from "./scene.js";
 import { STYLES } from "./styles.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 // ── Header pill ──────────────────────────────────────────────────────────────
 // The status pill's place, decided by measurement after each render and each new width (the same rule on every card): on
@@ -157,26 +158,10 @@ export class CommuteCard extends HTMLElement {
     this._render();
   }
 
-  // Writes the card, the same <ha-card> from one draw to the next: a new one stays empty until its own first render, a
-  // moment later, and measuring the status pill or giving the focus back in between would lay the page out without the
-  // card, which moves its scroll position.
+  // Writes the card in place (see rcMorph): the nodes stay, so the page keeps its scroll position, the card its
+  // animations and its focus.
   _fill(html) {
-    const root = this.shadowRoot;
-    const card = root.querySelector('ha-card');
-    const next = card && document.createElement('template');
-    if (next) next.innerHTML = html;
-    const fresh = next?.content.querySelector('ha-card');
-    if (!fresh) {
-      root.innerHTML = html;
-      return;
-    }
-    for (const { name } of [...card.attributes]) card.removeAttribute(name);
-    for (const { name, value } of fresh.attributes) card.setAttribute(name, value);
-    card.replaceChildren(...fresh.childNodes);
-    const nodes = [...next.content.childNodes];
-    for (const node of [...root.childNodes]) if (node !== card) node.remove();
-    card.before(...nodes.slice(0, nodes.indexOf(fresh)));
-    card.after(...nodes.slice(nodes.indexOf(fresh) + 1));
+    rcMorph(this.shadowRoot, html);
   }
 
   _render() {
@@ -209,12 +194,12 @@ export class CommuteCard extends HTMLElement {
 
   _bind(active) {
     const root = this.shadowRoot;
-    for (const el of root.querySelectorAll?.('[data-act]') || []) el.addEventListener('click', (event) => this._act(el.dataset.act, el.dataset.arg, el, event));
-    root.querySelector?.('.zoom')?.addEventListener('click', () => {
+    for (const el of root.querySelectorAll?.('[data-act]') || []) rcOn(el, 'click', (event) => this._act(el.dataset.act, el.dataset.arg, el, event));
+    rcOn(root.querySelector?.('.zoom'), 'click', () => {
       this._zoomed = !this._zoomed;
       this._show({});
     });
-    root.querySelector?.('form')?.addEventListener('submit', (event) => {
+    rcOn(root.querySelector?.('form'), 'submit', (event) => {
       event.preventDefault();
       this._act('submit', event.target.dataset.form, event.target, event);
     });
