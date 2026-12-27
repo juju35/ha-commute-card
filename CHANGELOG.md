@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 - 2026-12-27
 
 ### Fixes
 - **Header**: the car of the picture is a new, more detailed green one.
 - **Header**: the whole picture is redrawn with more detail, by day and by night: the house, a bus and its stop, a cyclist, the station and the town. When it will rain on the way, the clouds, the drops and the puddles come with it.
+- When a value changes, the card is updated in place instead of being written again: hover, focus, scroll and animations are kept.
 
 ## 1.1.1 - 2026-12-26
 
