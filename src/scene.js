@@ -28,7 +28,6 @@ const CM_CITY_CAR = [
   ["#09803f", "M55.4 242 57.7 245.2 61.8 249 486.4 249 485 244 485.7 242Z"],
   ["#077b3e", "M60.6 248 65.5 251.7 69 254 76 255 162.1 255 193 253 304.3 255 489.4 255 487 251 486.1 248Z"],
   ["#05763e", "M76 255 77.6 260.5 177.6 254 69 254ZM360 256 485.9 258.9 490 258 490 256 488.8 254 248.7 254Z"],
-  ["None", "M77.6 260.5 84.9 260 77.4 260Z"],
   ["#112334", "M155 117 159 117 157.2 113.9 156 114 139 84 138 84 154 114 153.4 114.1Z"],
   ["#112134", "M117.5 124 127 123 125.6 124 126 124 102 144 99 147 98.4 147 90 154 116 156 151 126 292 130 297 131.2 303.3 133.5 315.5 139.2 330.8 147.7 342.7 154.7 356 163 369 162 318 130 314.9 128.2 308.5 125 302.2 122.4 299 121.2 292.5 119.4 286.1 118.1 282.8 117.6 276.3 117.1 241.6 116.2 212.6 115.9 185.9 116.3 161.7 117.3 139.7 118.9 120.2 121.2 107.1 123.3 107 123.9 107.1 124Z"],
   ["#a2e779", "M124.7 119.4 135 118.3 145.7 117.3 168.1 115.8 191.9 114.8 204.3 114.5 230.3 114.3 257.7 114.6 275.9 115.1 279.7 115.3 287.1 116.1 290.7 116.8 297.5 118.5 300.7 119.5 303.9 120.7 307 122.1 310 123.5 312.9 125.1 315.7 126.9 318.5 128.9 370.5 160.9 371.5 159.1 370 158.2 369 158 357.7 151.4 323.7 131 317.2 127.2 311.1 123.9 305.4 121.1 299.9 118.7 294.3 116.8 288.6 115.2 282.6 114.1 276.1 113.4 269 113 257.8 112.6 243.9 112.4 217.1 112.3 204.3 112.5 179.7 113.3 156.5 114.5 141.4 115.7 127.9 117.6 120.8 118.7 115.2 119.9 110.3 121.3Z"],
@@ -70,14 +69,218 @@ const CM_CITY_CAR = [
   ["#132030", "M110 248a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM410 248a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"],
   ["#ffffff", "M115 244l2 4-2 4-2-4ZM115 245.8l-1.1 2.2 1.1 2.2 1.1-2.2ZM415 244l2 4-2 4-2-4ZM415 245.8l-1.1 2.2 1.1 2.2 1.1-2.2Z"],
 ];
-// The car, its rear bumper at `x`, `w` wide, its wheels on `y`.
-const cmCityCar = (x, y, w) => {
+
+// Drawing: a rectangle, a path, a line, a disc, and a drawing put at a place and a scale; `more` is any other attribute.
+const cmNum = (n) => String(Math.round(n * 100) / 100);
+const cmRect = (x, y, w, h, fill, round = 0, more = '') =>
+  `<rect x="${cmNum(x)}" y="${cmNum(y)}" width="${cmNum(w)}" height="${cmNum(h)}"${round ? ` rx="${round}"` : ''} fill="${fill}"${more ? ` ${more}` : ''}/>`;
+const cmPath = (d, fill, more = '') => `<path d="${d}" fill="${fill}"${more ? ` ${more}` : ''}/>`;
+const cmLine = (d, stroke, width = 1, more = '') => `<path d="${d}" stroke="${stroke}" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"${more ? ` ${more}` : ''}/>`;
+const cmDisc = (x, y, radius, fill, more = '') => `<circle cx="${cmNum(x)}" cy="${cmNum(y)}" r="${radius}" fill="${fill}"${more ? ` ${more}` : ''}/>`;
+const cmAt = (x, y, scale, drawing, more = '') => `<g transform="translate(${cmNum(x)} ${cmNum(y)}) scale(${scale})"${more ? ` ${more}` : ''}>${drawing}</g>`;
+const cmCloud = (x, y, k, a, b) =>
+  cmAt(
+    x,
+    y,
+    k,
+    `${cmPath('M2 14q-1-6 5-7q1-7 9-6q7-2 10 5q7-1 7 5q3 3-1 5H5q-3 0-3-2Z', a)}${cmPath('M2 14q6 1 9-1q5 2 9-.5q5 2 13-1.5q2 3-2 5H5q-3 0-3-2Z', b)}${cmPath('M9 6q2-3 6-3q-3 1.5-3.5 4Z', '#fff', 'opacity=".7"')}`,
+  );
+const cmTree = (x, y, k, t) =>
+  cmAt(
+    x,
+    y,
+    k,
+    `${cmPath('M-1.6 0Q-.8-8-1.2-14H1.2Q.8-8 1.8 0Z', t[3])}${cmLine('M0-9L-3.5-14M0-11L3.5-16', t[3], 1)}${cmDisc(-5.5, -16, 5.5, t[0])}${cmDisc(5.5, -17, 5.8, t[0])}${cmDisc(0, -23, 7, t[0])}${cmDisc(-3, -21, 5.5, t[1])}${cmDisc(4, -20, 4.8, t[1])}${cmDisc(-1.5, -26, 4, t[2])}${cmDisc(-6.5, -18, 2.6, t[2])}${cmDisc(4.5, -22, 2.2, t[2])}${cmLine('M-3-15q1 1.5 2.5 1M4-14q1 1 2.5 .3M1-19q1 1 2 .5', t[3], 0.5, 'opacity=".5"')}`,
+  );
+const cmStars = (xs) => xs.map(([x, y, q]) => cmDisc(x, y, q, '#eef3ff')).join('');
+// The leaves of the trees from the darkest to the lightest, then the trunk.
+const CM_LEAVES = { day: ['#3f8250', '#57a062', '#7fbf78', '#6f4f35'], night: ['#1a3834', '#264b42', '#35604f', '#2c2a2c'] };
+// The car, its rear bumper at `x`, `w` wide, its wheels on `y`, its lamps on by night.
+const cmCityCar = (x, y, w, { night = false } = {}) => {
   const k = w / 437;
-  const parts = CM_CITY_CAR.map(([fill, d, opacity]) => `<path d="${d}" fill="${fill}"${opacity ? ` opacity="${opacity}"` : ""}/>`);
-  return `<g transform="translate(${(x - 53 * k).toFixed(2)} ${(y - 288 * k).toFixed(2)}) scale(${k.toFixed(4)} ${k.toFixed(4)})">${parts.join("")}</g>`;
+  const parts = CM_CITY_CAR.map(([fill, d, opacity]) => `<path d="${d}" fill="${fill}"${opacity ? ` opacity="${opacity}"` : ''}/>`).join('');
+  const lamps = night ? '<path d="M462 184L476 191 481 198 470 195Z" fill="#fff3b8"/><circle cx="472" cy="192" r="26" fill="#ffe9a0" opacity=".35"/>' : '';
+  return `<ellipse cx="${cmNum(x + w / 2)}" cy="${y}" rx="${cmNum(w * 0.48)}" ry="${cmNum(w * 0.026)}" fill="#000" opacity=".3"/><g transform="translate(${cmNum(x - 53 * k)} ${cmNum(y - 288 * k)}) scale(${k.toFixed(4)})"${night ? ' style="filter:brightness(.8)"' : ''}>${parts}${lamps}</g>`;
+};
+// The colours of the scene, by day and by night.
+const CM_DAY = {
+  far: '#e8c9ae',
+  hill: ['#d3dcb0', '#b7cb95'],
+  road: '#565e68',
+  edge: '#474e57',
+  walk: '#d9d2c6',
+  curb: '#a9a39a',
+  pane: '#bfe3f2',
+  pane2: '#8fbfd8',
+  lit: '#ffe6a6',
+  steel: '#4b5661',
+  wall: '#fbf1df',
+  wallS: '#e6d6bd',
+  roof: '#b9573f',
+  roofS: '#94402d',
+  blds: [
+    ['#c98d6f', '#a86f55', '#e9cdb4'],
+    ['#8197b0', '#677d96', '#c9d6e2'],
+    ['#d9b98a', '#b99767', '#f1dfbf'],
+    ['#5f7891', '#4a6078', '#a9bccd'],
+  ],
+};
+const CM_NIGHT = {
+  far: '#262a4c',
+  hill: ['#273a45', '#1e2f38'],
+  road: '#30353f',
+  edge: '#262a33',
+  walk: '#5a5a66',
+  curb: '#454550',
+  pane: '#33456b',
+  pane2: '#26365a',
+  lit: '#ffd277',
+  steel: '#2c333d',
+  wall: '#8a8494',
+  wallS: '#6d687b',
+  roof: '#6b3a3a',
+  roofS: '#4f2b2e',
+  blds: [
+    ['#5f4a55', '#4a3a47', '#80697a'],
+    ['#3c4a69', '#2f3b57', '#5b6b8c'],
+    ['#6a5b5c', '#534749', '#8b7a78'],
+    ['#2f3d5a', '#24304a', '#4c5d80'],
+  ],
+};
+// A building of the town, `w` wide, its roof at `top`: its windows, some lit, and its shop.
+const cmBuilding = (x, w, top, k, C, night, o = {}) => {
+  const [a, b, h] = C.blds[k];
+  const base = 77;
+  let s = cmRect(x, top, w, base - top, a) + cmRect(x + w * 0.78, top, w * 0.22, base - top, b) + cmRect(x - 1, top - 1.5, w + 2, 2.5, h, 0.6) + cmLine(`M${x} ${top + 3}H${x + w}`, b, 0.6);
+  const n = o.cols ?? Math.floor(w / 6.5),
+    st = w / n,
+    ww = st * 0.52;
+  let i = 0;
+  for (let y = top + 6; y < base - 15; y += o.rh ?? 8.5) {
+    for (let j = 0; j < n; j++) {
+      const X = x + st * j + (st - ww) / 2;
+      const on = night ? (i * 7 + k * 3 + j * 5) % 5 < 3 : (i * 5 + k + j) % 7 === 0;
+      s +=
+        cmRect(X, y, ww, 5.2, on ? C.lit : C.pane, 0.3) +
+        cmPath(`M${cmNum(X)} ${cmNum(y + 5.2)}V${cmNum(y)}H${cmNum(X + ww)}Z`, '#fff', `opacity="${on || night ? 0.12 : 0.35}"`) +
+        cmLine(`M${cmNum(X - 0.4)} ${cmNum(y + 5.7)}H${cmNum(X + ww + 0.4)}`, h, 0.8);
+      if (o.balc && i % 3 === 1) s += cmLine(`M${cmNum(X - 0.6)} ${cmNum(y + 3.6)}H${cmNum(X + ww + 0.6)}`, C.steel, 0.5);
+      i++;
+    }
+  }
+  // shop
+  const aw = o.awn;
+  s +=
+    cmRect(x + 1.5, base - 11, w - 3, 11, night ? C.lit : C.pane2, 0.4) +
+    (night ? '' : cmPath(`M${x + 1.5} ${base}V${base - 11}H${x + w * 0.55}Z`, '#fff', 'opacity=".25"')) +
+    cmLine(`M${cmNum(x + w * 0.38)} ${base - 10}V${base}M${cmNum(x + w * 0.66)} ${base - 10}V${base}`, b, 0.8);
+  if (aw) {
+    const m = Math.max(3, Math.round(w / 4)),
+      q = w / m;
+    for (let j = 0; j < m; j++) s += cmPath(`M${cmNum(x + q * j)} ${base - 13}h${cmNum(q)}v3.2a${cmNum(q / 2)} 1.3 0 0 1-${cmNum(q)} 0Z`, j % 2 ? '#fff' : aw, night ? 'opacity=".75"' : '');
+  }
+  return s + (o.top ?? '');
+};
+const cmHouse = (C, n) => `${cmRect(-20, -24, 40, 24, C.wall)}${cmRect(12, -24, 8, 24, C.wallS)}${cmRect(-20, -3, 40, 3, C.wallS)}${cmLine('M-19-2H19', C.curb, 0.5, 'stroke-dasharray="3 1"')}
+${cmRect(9, -42, 6, 13, '#9a5f4a')}${cmLine('M9-38.5H15M9-35H15M12-42V-38.5M11-38.5V-35M13.5-35V-31', '#7c4636', 0.5)}${cmRect(8, -43.5, 8, 2.2, '#7c4636', 0.5)}${cmLine('M12-45q-2-2 0-4t1-4', '#fff', 1.3, 'opacity=".5"')}
+${cmPath('M-25-22L-3-41H3L25-22Z', C.roof)}${[0, 1, 2, 3].map((i) => cmLine(`M${cmNum(-20.5 + i * 4.6)} ${cmNum(-26 - i * 4)}H${cmNum(20.5 - i * 4.6)}`, C.roofS, 0.7, 'stroke-dasharray="2.6 .7"')).join('')}${cmLine('M-25-22L-3-41H3L25-22', C.roofS, 1.3)}${cmLine('M-25-21.5H25', '#fff', 1.2, `opacity="${n ? 0.35 : 0.9}"`)}
+${cmPath('M-7-27V-33L0-38L7-33V-27Z', C.wall)}${cmLine('M-8.5-32L0-39L8.5-32', C.roofS, 1.6)}${cmRect(-3.5, -33, 7, 6, C.lit, 0.4)}${cmLine('M0-33V-27M-3.5-30H3.5', '#fff', 0.7)}
+${cmRect(-4.5, -15, 9, 15, '#3e7a6b', 0.8)}${cmRect(-3, -13.5, 6, 5, n ? C.lit : C.pane, 0.4)}${cmLine('M0-13.5V-8.5', '#fff', 0.5)}${cmDisc(3, -6, 0.6, '#ffd873')}${cmPath('M-7.5-16.5H7.5L5.5-19H-5.5Z', C.roofS)}${cmRect(-6.5, -1.2, 13, 1.8, C.curb)}
+${[-14, 13].map((x) => `${cmRect(x - 3.7, -17, 7.4, 8.5, C.lit, 0.3)}${cmPath(`M${x - 3.7}-8.5V-17H${x + 2}Z`, '#fff', `opacity="${n ? 0.1 : 0.35}"`)}${cmLine(`M${x}-17V-8.5M${x - 3.7}-12.8H${x + 3.7}`, '#fff', 0.8)}${cmRect(x - 6, -17.5, 2.2, 9.4, '#3e7a6b', 0.3)}${cmRect(x + 3.8, -17.5, 2.2, 9.4, '#3e7a6b', 0.3)}${cmRect(x - 4, -8.3, 8, 2, '#8a5a3c', 0.3)}${cmDisc(x - 2.5, -8.8, 1.1, '#e4574a')}${cmDisc(x, -9.2, 1.2, '#f2b63c')}${cmDisc(x + 2.5, -8.8, 1.1, '#e4574a')}`).join('')}`;
+const cmBus = (n) => {
+  const gl = n ? '#ffe6a6' : '#cdeaf5';
+  return `<ellipse cx="37" cy="0" rx="37" ry="1.9" fill="#000" opacity=".3"/>${cmPath('M1-4V-25Q1-30 6-30H67Q71.5-30 72.5-26L74.5-13V-4Q74.5-3 73.5-3H2Q1-3 1-4Z', '#17958c')}${cmPath('M1-4V-9H74.5V-4Q74.5-3 73.5-3H2Q1-3 1-4Z', '#0d6b66')}${cmRect(1, -11, 73.5, 1.6, '#fff')}${cmPath('M3-29q1-1 3-1H67q3 0 4 1.6Z', '#5fd0c4')}${cmRect(12, -32, 16, 2.5, '#0d6b66', 1)}${cmRect(36, -32, 12, 2.5, '#0d6b66', 1)}
+${cmPath('M4-26.5H62.5V-14H4Z', '#22333f')}${[4.8, 14.6, 33.4].map((x) => cmRect(x, -25.8, 8.8, 11, gl, 0.6)).join('')}${[24.2, 43].map((x) => `${cmRect(x, -26, 8.4, 22, '#22333f', 0.5)}${cmRect(x + 0.7, -25.3, 3.2, 20.3, gl, 0.4)}${cmRect(x + 4.5, -25.3, 3.2, 20.3, gl, 0.4)}`).join('')}${cmRect(52.8, -25.8, 9, 11, gl, 0.6)}
+${cmPath('M63.5-26.5H69.5Q71-26.5 71.3-25L73-14.5H63.5Z', gl)}${cmPath('M65-26.5H69L71.5-14.5H69Z', '#fff', 'opacity=".45"')}${[7, 17.5, 37].map((x, i) => `${cmDisc(x + 1.5, -18.8, 1.8, ['#c98d6f', '#8a5a3c', '#e2b08e'][i])}${cmPath(`M${x - 1.5}-14.8q0-3.2 3-3.2t3 3.2Z`, ['#4c6fb0', '#c8644a', '#6a4f8f'][i])}`).join('')}${cmDisc(66.5, -18.5, 1.7, '#d9a27f')}${cmPath('M64-14.5q0-3 2.6-3t2.6 3Z', '#2f3b57')}
+${[4.8, 14.6, 33.4, 52.8].map((x) => cmPath(`M${x + 1}-14.8L${x + 4}-25.8H${x + 6.5}L${x + 3.5}-14.8Z`, '#fff', 'opacity=".35"')).join('')}${cmRect(53, -29.5, 16, 3.2, '#1a1f26', 0.6)}${cmLine('M55.5-27.9H61M63-27.9H66.5', '#ffb52e', 1.1)}
+${cmRect(72.5, -10, 2.3, 3.2, n ? '#fff3b8' : '#fff6d2', 0.6)}${cmRect(0.4, -10, 1.6, 3.5, '#ef3a32', 0.4)}${cmLine('M71.5-25q3 0 3 3v3', '#22333f', 0.9)}${cmRect(73.6, -20.5, 1.8, 3.5, '#22333f', 0.6)}${[15, 60].map((x) => `${cmPath(`M${x - 6.5}-3a6.5 6.5 0 0 1 13 0Z`, '#0a3f3d')}${cmDisc(x, -4, 5, '#1b2026')}${cmDisc(x, -4, 2.9, '#aab4bd')}${cmDisc(x, -4, 1.2, '#59636d')}${[0, 1, 2, 3, 4].map((i) => cmDisc(x + 2 * Math.cos(i * 1.257), -4 + 2 * Math.sin(i * 1.257), 0.4, '#59636d')).join('')}`).join('')}${cmRect(4, -7.8, 6, 2.8, '#0a5a56', 0.4)}`;
+};
+const cmBike =
+  () => `<ellipse cx="11" cy="0" rx="12" ry="1" fill="#000" opacity=".28"/>${[4, 18.5].map((x) => `<circle cx="${x}" cy="-4.6" r="4.3" fill="none" stroke="#1b2026" stroke-width="1.1"/>${cmLine(`M${x}-8.7V-.5M${x - 4}-4.6H${x + 4}M${x - 2.9}-7.5L${x + 2.9}-1.7M${x + 2.9}-7.5L${x - 2.9}-1.7`, '#8d97a1', 0.3)}`).join('')}${cmLine('M4-4.6L8-11H16L10.5-4.6H4M8-11L10.5-4.6M18.5-4.6L15.7-13', '#d8452f', 1.3)}${cmLine('M6.5-12.2H9.5M15.7-13H18', '#1b2026', 1.3)}
+${cmLine('M8.5-13.5L12.5-9.5L10.5-4.8', '#2f3b57', 2.4)}${cmLine('M10.5-4.3H12.3', '#fff', 1.4)}${cmPath('M7-13.5Q7-20 12-21.5L14.5-18.5Q12-16 10.5-12.5Z', '#f2b63c')}${cmLine('M12.8-19L14.5-15.5L17-13.4', '#f2b63c', 1.9)}${cmPath('M6.5-20.5L10.5-22.5L10.8-16L7.2-14.8Z', '#7d4a9e')}${cmDisc(14, -23.6, 2.4, '#d9a27f')}${cmPath('M11.2-23.8a3 3 0 0 1 6 0Z', '#1e6fb8')}${cmLine('M12.5-25.8h3', '#fff', 0.5)}`;
+const cmPerson = (x, y, co, hair) =>
+  cmAt(
+    x,
+    y,
+    1,
+    `${cmLine('M-.9-5V0M1.1-5V0', '#2f3b57', 1.5)}${cmRect(-2.2, -11.5, 4.6, 7, co, 1.3)}${cmLine('M2-10.5L2.8-6', '#d9a27f', 0.9)}${cmDisc(0, -13.4, 1.9, '#e2b08e')}${cmPath('M-2-13.6a2 2 0 0 1 4 0Z', hair)}${cmRect(-3.6, -10.5, 1.7, 4, '#a94f38', 0.5)}`,
+  );
+const cmShelter = (C, n) =>
+  `${cmRect(-1, -27, 30, 2.4, C.steel, 0.8)}${cmRect(-1, -27.5, 30, 0.9, '#8fd0c8')}${cmRect(1, -24.6, 26, 22, n ? '#5b6fa0' : '#d4eef6', 0, 'opacity=".55"')}${cmPath('M4-3L13-24.6H18L9-3Z', '#fff', 'opacity=".4"')}${cmLine('M1-25V0M27-25V0M14-25V-8', C.steel, 1.2)}${cmRect(18.5, -21, 7, 13, n ? C.lit : '#fff', 0.4)}${cmRect(19.3, -20.2, 5.4, 6.5, '#f28b5b')}${cmDisc(22, -17.5, 1.7, '#ffe08a')}${cmLine('M19.5-12H24.5M19.5-10.3H23', '#7d8790', 0.6)}${cmRect(3, -7, 12, 1.5, '#9c6b45', 0.4)}${cmLine('M5-5.5V0M13-5.5V0', C.steel, 0.9)}`;
+const cmStreetLamp = (x, C, n) =>
+  `${n ? cmPath(`M${x + 7} 36L${x - 3} 78H${x + 19}Z`, '#ffd98a', 'opacity=".16"') : ''}${cmLine(`M${x} 77V37Q${x} 33.5 ${x + 4} 33.5H${x + 6}`, C.steel, 1.3)}${cmRect(x - 1.5, 73, 3, 4, C.steel, 0.5)}${cmRect(x + 4, 33, 6, 1.8, C.steel, 0.8)}${cmRect(x + 4.6, 34.6, 4.8, 1, n ? '#fff0b8' : '#fff', 0.4)}${n ? cmDisc(x + 7, 35.5, 5, '#ffe08a', 'opacity=".35"') : ''}`;
+// The header's scene in a 520 × 80 box, from the house to the town, the traffic on the road under it: by day or by night,
+// with or without rain on the way.
+const cmScene = (night, rain) => {
+  const C = night ? CM_NIGHT : CM_DAY,
+    t = night ? CM_LEAVES.night : CM_LEAVES.day;
+  let s = night
+    ? cmStars([
+        [300, 8, 0.7],
+        [322, 18, 0.5],
+        [345, 6, 0.8],
+        [372, 20, 0.6],
+        [404, 7, 0.6],
+        [428, 11, 0.5],
+        [256, 14, 0.6],
+        [236, 30, 0.5],
+      ]) +
+      cmDisc(338, 22, 8.5, '#f4f1dc') +
+      cmDisc(335, 20, 1.5, '#dcd6b8') +
+      cmDisc(341, 25, 1, '#dcd6b8')
+    : `${rain ? '' : cmDisc(350, 44, 30, '#ffcf7a', 'opacity=".25"')}${cmDisc(350, 44, 22, '#ffcb6b', 'opacity=".4"')}${cmDisc(350, 44, 14, rain ? '#ffd890' : '#ffbd4a')}`;
+  if (!rain) s += night ? '' : cmCloud(286, 6, 0.8, '#fff8ee', '#f6dcc0') + cmCloud(372, 16, 0.55, '#fff8ee', '#f6dcc0');
+  // far skyline
+  s +=
+    cmPath('M330 78V56h7v-6h6v6h5V44h8v-5h2v5h5v10h6V40h9V30l4-6l4 6v12h7v-8h10v-8h8v12h6V28h9v-8h7v8h6v10h8V24h10v-6h2v6h9v12h7V28h12v50Z', C.far) +
+    cmPath('M214 78Q262 48 318 60T420 58V78Z', C.hill[0]) +
+    cmPath('M240 78Q290 60 350 66T440 64V78Z', C.hill[1]);
+  s += [240, 251, 263, 274].map((x, i) => cmTree(x, 76 - (i % 2), 0.42, t)).join('');
+  // the town
+  s +=
+    cmBuilding(388, 27, 33, 0, C, night, { awn: '#d8453b', balc: 1 }) +
+    cmBuilding(414, 24, 18, 1, C, night, {
+      cols: 4,
+      rh: 7,
+      top: `${cmRect(418, 11, 7, 6, C.blds[1][1], 0.5)}${cmLine('M419 13H424M419 15H424', C.blds[1][2], 0.5)}${cmLine('M433 17V6M430.5 9H435.5', C.steel, 0.8)}${night ? cmDisc(433, 6, 1, '#ff5a4d') : ''}`,
+    }) +
+    cmBuilding(468, 27, 25, 2, C, night, { awn: '#2f7fc1', balc: 1 }) +
+    cmBuilding(494, 30, 12, 3, C, night, { cols: 5, rh: 7, awn: '#3f9a5c', top: `${cmRect(500, 5, 9, 6, C.blds[3][1], 0.5)}${cmRect(502, 2, 1.2, 3, C.steel)}` });
+  // station: the clock tower
+  s += `${cmRect(438, 25, 30, 52, C.blds[2][0])}${cmRect(461, 25, 7, 52, C.blds[2][1])}${cmRect(442, 13, 22, 13, C.blds[2][2])}${cmRect(459, 13, 5, 13, C.blds[2][0])}${cmPath('M440 13L453 1L466 13Z', C.roofS)}${cmLine('M453 1V-3', C.steel, 0.9)}${cmRect(436.5, 24, 33, 2.4, C.blds[2][2], 0.5)}${cmDisc(453, 20, 5.7, night ? '#ffeec0' : '#fff', `stroke="${C.steel}" stroke-width="1.2"`)}${cmLine('M453 20V16.3M453 20L455.6 21.4', C.steel, 1)}${[0, 1, 2, 3].map((i) => cmDisc(453 + 4.2 * Math.cos(i * 1.571), 20 + 4.2 * Math.sin(i * 1.571), 0.35, C.steel)).join('')}`;
+  for (let j = 0; j < 3; j++)
+    s += `${cmPath(`M${441.5 + j * 8.5} 45V35a3 3 0 0 1 6 0V45Z`, night || j === 1 ? C.lit : C.pane)}${cmLine(`M${444.5 + j * 8.5} 32V45M${441.5 + j * 8.5} 39H${447.5 + j * 8.5}`, C.blds[2][2], 0.6)}`;
+  s += cmRect(438, 49, 30, 1.5, C.blds[2][2]) + cmPath('M444 77V62a8.5 8.5 0 0 1 17 0V77Z', night ? C.lit : C.pane2) + cmLine('M452.5 54V77M444 63H461M444.5 60L460.5 60', C.blds[2][2], 0.8);
+  // pavement, lamps, trees
+  s += cmRect(-1040, 76.6, 1580, 3.6, C.walk) + cmLine('M-1040 80.2H540', C.curb, 1) + cmLine(Array.from({ length: 175 }, (_, i) => `M${i * 9 - 1040} 76.8v3`).join(''), C.curb, 0.35);
+  s += cmAt(310, 77.5, 0.98, cmHouse(C, night)) + cmPath('M282 78q0-6 4-6q2-3 4 0q3 0 3 6ZM328 78q0-7 4-6q2-3 5 0q3 0 3 6Z', t[0]) + cmPath('M284 78q1-4 3-4q2-2 3 1ZM330 78q0-4 3-4q2-2 4 1Z', t[1]);
+  s +=
+    cmAt(338, 78.6, 1, cmShelter(C, night)) +
+    cmPerson(348, 78.8, '#c8644a', '#5b3a29') +
+    cmPerson(355, 78.8, '#4c6fb0', '#2b2320') +
+    `${cmLine('M366 79V46', C.steel, 1.3)}${cmRect(361, 42, 10, 9, '#1e6fb8', 1.8)}${cmRect(362.8, 43.2, 6.4, 5.8, '#fff', 1)}${cmRect(363.6, 44.2, 4.8, 2.3, '#1e6fb8', 0.3)}${cmDisc(364.3, 49.2, 0.8, '#fff')}${cmDisc(367.7, 49.2, 0.8, '#fff')}${cmRect(363, 53, 6, 8, '#fff', 0.5)}${cmLine('M364 55H368M364 57H368M364 59H367', '#7d8790', 0.5)}`;
+  s += cmStreetLamp(379, C, night) + cmStreetLamp(484, C, night) + cmTree(514, 78, 0.75, t) + cmTree(436, 78, 0.62, t);
+  if (rain)
+    s += `${cmCloud(372, 1, 1.35, night ? '#6b7694' : '#aebccb', night ? '#535d7a' : '#8e9fb1')}${cmCloud(424, -3, 1.1, night ? '#5d6886' : '#bcc8d4', night ? '#48526e' : '#9dadbd')}<g class="drop">${cmLine('M378 27l-2 6M386 30l-2 6M394 26l-2 6M402 31l-2 6M410 27l-2 6M420 25l-2 6M430 29l-2 6M440 24l-2 6M451 27l-2 6M382 43l-2 6M398 45l-2 6M414 42l-2 6M434 44l-2 6', night ? '#9cc6ee' : '#4a8fc7', 1.2)}</g>`;
+  // on the road
+  if (rain) s += `<ellipse cx="318" cy="87.5" rx="14" ry="1.5" fill="#a9cbe4" opacity=".55"/><ellipse cx="436" cy="88.5" rx="9" ry="1.1" fill="#a9cbe4" opacity=".55"/>`;
+  return (
+    s +
+    cmAt(366, 85, 1, cmBus(night), night ? 'style="filter:brightness(.88)"' : '') +
+    cmAt(270, 87.5, 1, cmBike(), night ? 'style="filter:brightness(.85)"' : '') +
+    cmCityCar(446, 87.5, 70, { night })
+  );
+};
+// The road, a strip 10 px high.
+export const groundSvg = (night) => {
+  const C = night ? CM_NIGHT : CM_DAY;
+  return `${cmRect(0, 0, 520, 10, C.road)}${cmRect(0, 0, 520, 1, C.edge)}${cmLine('M4 5H520', '#f3f5f6', 1, 'stroke-dasharray="13 9" opacity=".8"')}`;
 };
 
-// The header's scene in a 520 × 80 box and its strip of ground; `.n` shows at night only, `.d` by day only, and `.f-…` with
-// a flag of the model (MORE_STYLES).
-export const SCENE = `<g class="d"><circle cx="352" cy="50" r="17" fill="#ffc861"/><circle cx="352" cy="50" r="24" fill="#ffc861" fill-opacity=".3"/></g><circle class="n" cx="352" cy="20" r="8" fill="#f4f1dc"/><path d="M200 80Q270 50 350 64T520 58V80Z" fill="#c9d9b4"/><rect x="392" y="42" width="20" height="38" fill="#8fa3b8"/><rect x="396" y="47" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="402" y="47" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="396" y="56" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="402" y="56" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="396" y="65" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="402" y="65" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="410" y="24" width="24" height="56" fill="#7288a1"/><rect x="414" y="29" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="420" y="29" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="426" y="29" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="414" y="38" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="420" y="38" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="426" y="38" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="414" y="47" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="420" y="47" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="426" y="47" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="414" y="56" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="420" y="56" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="426" y="56" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="414" y="65" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="420" y="65" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="426" y="65" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="434" y="36" width="18" height="44" fill="#9fb1c3"/><rect x="438" y="41" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="444" y="41" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="438" y="50" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="444" y="50" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="438" y="59" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="444" y="59" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="438" y="68" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="444" y="68" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="450" y="14" width="30" height="66" fill="#5e7691"/><rect x="454" y="19" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="460" y="19" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="466" y="19" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="472" y="19" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="454" y="28" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="460" y="28" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="466" y="28" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="472" y="28" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="454" y="37" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="460" y="37" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="466" y="37" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="472" y="37" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="454" y="46" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="460" y="46" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="466" y="46" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="472" y="46" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="454" y="55" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="460" y="55" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="466" y="55" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="472" y="55" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="454" y="64" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="460" y="64" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="466" y="64" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="472" y="64" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="478" y="32" width="20" height="48" fill="#879cb3"/><rect x="482" y="37" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="488" y="37" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="482" y="46" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="488" y="46" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="482" y="55" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="488" y="55" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="482" y="64" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="488" y="64" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="496" y="20" width="26" height="60" fill="#6c839c"/><rect x="500" y="25" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="506" y="25" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="512" y="25" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="500" y="34" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="506" y="34" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="512" y="34" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="500" y="43" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="506" y="43" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="512" y="43" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="500" y="52" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="506" y="52" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="512" y="52" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="500" y="61" width="3" height="4.500" class="lit" fill-opacity="0.25"/><rect x="506" y="61" width="3" height="4.500" class="lit" fill-opacity="1"/><rect x="512" y="61" width="3" height="4.500" class="lit" fill-opacity="1"/><circle cx="465" cy="21" r="6.500" fill="#fff" stroke="#33475c" stroke-width="1.500"/><path d="M465 21V17M465 21L468 22" stroke="#33475c" stroke-width="1.300" stroke-linecap="round"/><g class="r"><g transform="translate(396 2) scale(1)" fill="#aebccb" fill-opacity="0.9"><circle cx="8" cy="9" r="6"/><circle cx="17" cy="6" r="8"/><circle cx="27" cy="9" r="6"/><rect x="6" y="8" width="23" height="7" rx="3.5"/></g><path class="drop" d="M402 20L399 27M410 20L407 27M418 20L415 27" stroke="#4a8fc7" stroke-width="1.700" stroke-linecap="round"/></g><g transform="translate(290 80) scale(0.95)"><rect x="13" y="-37" width="5" height="11" fill="#8a5a48"/><rect x="-19" y="-20" width="38" height="20" fill="#fbf4e6"/><path d="M-24-19L0-38L24-19Z" fill="#b5563f"/><rect x="-4" y="-13" width="8" height="13" rx="1" fill="#6b4a35"/><rect x="-15" y="-15" width="8" height="7" class="lit" stroke="#fff" stroke-width="1"/><rect x="7" y="-15" width="8" height="7" class="lit" stroke="#fff" stroke-width="1"/></g><g transform="translate(318 80) scale(0.72)"><path d="M-1.5 0L-1-12H1L1.5 0Z" fill="#7a5638"/><circle cx="0" cy="-18" r="9" fill="#4f9a5b"/><circle cx="-6" cy="-13" r="6" fill="#458c51"/><circle cx="6" cy="-14" r="6.5" fill="#5dab69"/></g><path d="M334 80V56" stroke="#4b5661" stroke-width="2"/><rect x="329" y="50" width="10" height="9" rx="2" fill="#1e6fb8"/><text x="334" y="57" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">C4</text><g transform="translate(368 80)"><rect x="-24" y="-23" width="48" height="19" rx="4" fill="#1fa39a"/><path d="M-20-20H-9V-12H-20ZM-7-20H4V-12H-7ZM6-20H14V-12H6ZM16-20H21Q23-20 23-12H16Z" fill="#e1f4fa"/><path d="M-24-9H24" stroke="#fff" stroke-width="1.500"/><circle cx="-13" cy="-4" r="4" fill="#22272c"/><circle cx="13" cy="-4" r="4" fill="#22272c"/></g>${cmCityCar(404, 80, 48)}`;
-export const GROUND = `<rect y="80" width="520" height="10" fill="#59616a"/><path d="M6 85H520" stroke="#f3f5f6" stroke-width="1.600" stroke-dasharray="12 9"/>`;
+// A drawing is made once: the card asks for the same one at every update.
+const cmDrawn = new Map();
+export const sceneSvg = (night, rain) => {
+  const key = `${night}-${rain}`;
+  if (!cmDrawn.has(key)) cmDrawn.set(key, cmScene(night, rain));
+  return cmDrawn.get(key);
+};

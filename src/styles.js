@@ -8,7 +8,6 @@ export const MORE_STYLES = `
   .wet { fill: #1e88e5; fill-opacity: .15; }
   .segs { display: flex; gap: 3px; flex: 0 1 147px; min-width: 0; } .segs i { flex: 1 1 0; min-width: 0; height: 6px; border-radius: 3px; background: var(--trk); } .segs i.on { background: var(--c); }
   .key { width: 12px; height: 12px; border-radius: 3px; } .key.foot { background: #6b7278; } .key.wet { background: rgba(30,136,229,.35); } .key.late { background: #a3241b; } .key.goal { width: 0; border-left: 2.4px dashed #2e8b3d; border-radius: 0; }
-  .scene .r { display: none; } .f-rain .scene .r { display: inline; }
   .drop { animation: drop 1s linear infinite; } @keyframes drop { from { transform: translateY(-2px); opacity: 1; } to { transform: translateY(6px); opacity: 0; } }
   /* Too narrow for the texts of the timeline: the list says the same. */
   @container (max-width: 340px) { .time { display: none; } }
@@ -49,12 +48,10 @@ export const STYLES = `
   svg text { font-family: inherit; }
   .mi { padding: 10px 12px; display: flex; align-items: center; gap: 10px; min-width: 0; } .mi:empty { display: none; }
   /* Illustrated header: 90 px, a 10 px strip of ground at the bottom. */
-  .banner { position: relative; height: 90px; overflow: hidden; background: linear-gradient(#ffe3bf, #fdf1dd); --bt: #10273b; --bs: #33495c; --ic: color-mix(in srgb, var(--c) 80%, #10273b); --sw: 240px; --sc: 1; }
-  .banner.night { background: linear-gradient(#141d38, #3a3556); --bt: #fff; --bs: #d5dde6; --ic: color-mix(in srgb, var(--c) 60%, #fff); }
+  .banner { position: relative; height: 90px; overflow: hidden; background: linear-gradient(#ffd9ae, #fff3e0); --bt: #10273b; --bs: #33495c; --ic: color-mix(in srgb, var(--c) 80%, #10273b); --sw: 240px; --sc: 1; }
+  .banner.night { background: linear-gradient(#111a36, #3a3560); --bt: #fff; --bs: #d5dde6; --ic: color-mix(in srgb, var(--c) 60%, #fff); }
   .scene { position: absolute; right: 0; bottom: 10px; width: 520px; height: 80px; overflow: visible; transform: scale(var(--sc)); transform-origin: 100% 100%; }
   .gnd { position: absolute; right: 0; bottom: 0; width: 520px; height: 10px; overflow: visible; }
-  .night :is(.scene, .gnd) { filter: brightness(.62) saturate(.9); }
-  .banner .n { display: none; } .night .n { display: inline; } .night .d { display: none; }
   .head { position: relative; z-index: 1; height: 80px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 var(--sw) 0 12px; }
   .badge { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ic); background: rgba(255,255,255,.72); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); --mdc-icon-size: 24px; }
   .night .badge { background: rgba(10,18,32,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
