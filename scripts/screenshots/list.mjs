@@ -17,6 +17,8 @@ export const SHOTS = [
   ...pair("card-soon", { tag: "commute-card", config: { ...CONFIG, arrive: "08:45" } }),
   ...pair("card-list", { tag: "commute-card", config: { ...CONFIG, timeline: false } }),
   ...pair("narrow", { tag: "commute-card", config: CONFIG, width: 300 }),
+  // The car of the picture from the catalogue.
+  ...pair("card-catalogue", { tag: "commute-card", config: { ...CONFIG, model: "renault-espace" } }),
   // The park and ride first in the list; then its car park full, and the card turns to the car.
   ...pair("card-park-ride", { tag: "commute-card", config: PARK }),
   ...pair("card-park-ride-full", { tag: "commute-card", config: PARK, hass: { spaces: 0 } }),

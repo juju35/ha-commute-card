@@ -7,6 +7,8 @@ import "./core.js";
 import "./helpers.js";
 import "./model.js";
 import "./view.js";
+import "./catalogue.js";
+import "./car-picker.js";
 import "./scene.js";
 import "./styles.js";
 import "./card.js";

@@ -1,3 +1,4 @@
+import { cmCarImage, cmDrawing } from "./catalogue.js";
 // ── Illustration ─────────────────────────────────────────────────────────────
 // The city car, seen from the side, its nose to the right: a paint and a path each, from back to front, in a frame of its
 // own (x 53 to 490, wheels on y = 288). No gradient, no clip and no id: several pictures share a page safely.
@@ -211,7 +212,7 @@ const cmStreetLamp = (x, C, n) =>
   `${n ? cmPath(`M${x + 7} 36L${x - 3} 78H${x + 19}Z`, '#ffd98a', 'opacity=".16"') : ''}${cmLine(`M${x} 77V37Q${x} 33.5 ${x + 4} 33.5H${x + 6}`, C.steel, 1.3)}${cmRect(x - 1.5, 73, 3, 4, C.steel, 0.5)}${cmRect(x + 4, 33, 6, 1.8, C.steel, 0.8)}${cmRect(x + 4.6, 34.6, 4.8, 1, n ? '#fff0b8' : '#fff', 0.4)}${n ? cmDisc(x + 7, 35.5, 5, '#ffe08a', 'opacity=".35"') : ''}`;
 // The header's scene in a 520 × 80 box, from the house to the town, the traffic on the road under it: by day or by night,
 // with or without rain on the way.
-const cmScene = (night, rain) => {
+const cmScene = (night, rain, own) => {
   const C = night ? CM_NIGHT : CM_DAY,
     t = night ? CM_LEAVES.night : CM_LEAVES.day;
   let s = night
@@ -268,7 +269,7 @@ const cmScene = (night, rain) => {
     s +
     cmAt(366, 85, 1, cmBus(night), night ? 'style="filter:brightness(.88)"' : '') +
     cmAt(270, 87.5, 1, cmBike(), night ? 'style="filter:brightness(.85)"' : '') +
-    cmCityCar(446, 87.5, 70, { night })
+    (cmCarImage({ ...own, night }, 481, 87.5, 73) ?? cmCityCar(446, 87.5, 70, { night }))
   );
 };
 // The road, a strip 10 px high.
@@ -277,10 +278,10 @@ export const groundSvg = (night) => {
   return `${cmRect(0, 0, 520, 10, C.road)}${cmRect(0, 0, 520, 1, C.edge)}${cmLine('M4 5H520', '#f3f5f6', 1, 'stroke-dasharray="13 9" opacity=".8"')}`;
 };
 
-// A drawing is made once: the card asks for the same one at every update.
+// A drawing is made once: the card asks for the same one at every update. `own`: the car of the catalogue parked there.
 const cmDrawn = new Map();
-export const sceneSvg = (night, rain) => {
-  const key = `${night}-${rain}`;
-  if (!cmDrawn.has(key)) cmDrawn.set(key, cmScene(night, rain));
+export const sceneSvg = (night, rain, own) => {
+  const key = `${night}-${rain}-${cmDrawing(own?.car, own?.paint, own?.redraw)}`;
+  if (!cmDrawn.has(key)) cmDrawn.set(key, cmScene(night, rain, own));
   return cmDrawn.get(key);
 };

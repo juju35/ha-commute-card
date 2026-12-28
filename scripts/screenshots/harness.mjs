@@ -75,11 +75,55 @@ export const launch = async ({ anyChromium = false } = {}) => {
   return browser;
 };
 
+// The cars of the catalogue (juju35/vehicle-images), from a fixed release: a later one must not change the captures.
+const CATALOGUE = "https://cdn.jsdelivr.net/gh/juju35/vehicle-images@1/";
+const drawings = new Map();
+const serveCatalogue = (page, label) =>
+  page.route(`${CATALOGUE}**`, async (route) => {
+    const path = route.request().url().slice(CATALOGUE.length);
+    if (!drawings.has(path)) drawings.set(path, fetch(CATALOGUE.replace("@1/", "@1.0.1/") + path).then(async (r) => (r.ok ? Buffer.from(await r.arrayBuffer()) : Promise.reject(new Error(`${path}: HTTP ${r.status}`)))));
+    try {
+      await route.fulfill({ body: await drawings.get(path), contentType: "image/svg+xml", headers: { "Access-Control-Allow-Origin": "*" } });
+    } catch (err) {
+      // Never a capture of the card's own car in its place.
+      console.error(`catalogue (${label}): ${err.message}`);
+      process.exit(1);
+    }
+  });
+
+// Waits for the cars of the catalogue a configuration asks for (`car`, `model`): in the scene, then loaded. They come from
+// the network, no fixed delay is enough. A car that never comes stops the script: never a capture without it.
+const carsDrawn = async (expected) => {
+  const cars = () => {
+    const found = [];
+    const walk = (root) => {
+      for (const el of root.querySelectorAll("*")) {
+        if (el.localName === "image" && /vehicle-images@|^blob:/.test(el.getAttribute("href"))) found.push(el);
+        if (el.shadowRoot) walk(el.shadowRoot);
+      }
+    };
+    walk(document);
+    return found;
+  };
+  // Counted in frames, about 20 s: the scripts can freeze the page's clock.
+  for (let frame = 0; cars().length < expected; frame += 1) {
+    if (frame > 1200) throw new Error(`${cars().length} of ${expected} cars of the catalogue drawn`);
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+  await Promise.all(cars().map((el) => el.decode()));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+};
+export const waitForCars = async (page, config) => {
+  const expected = (JSON.stringify(config).match(/"(car|model)":"[a-z0-9]+(-[a-z0-9]+)+"/g) || []).length;
+  if (expected) await page.evaluate(carsDrawn, expected);
+};
+
 // A page ready to host a card, its clock fixed at the mock's NOW (the timers keep running).
 export const openPage = async (browser, { theme, width, label = "" }) => {
   const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1000, height: 1400 }, locale: "en-US", timezoneId: "UTC" });
   page.on("pageerror", (err) => console.error(`pageerror${label ? ` (${label})` : ""}: ${err.message}`));
   await page.clock.setFixedTime(new Date(NOW));
+  await serveCatalogue(page, label);
   await page.setContent(pageHtml(theme, width));
   await page.addScriptTag({ content: HA_CARD });
   await page.addScriptTag({ content: mockJs() });

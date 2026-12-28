@@ -109,7 +109,11 @@ test('the editor names every field, and keeps the YAML minimal', () => {
   const strings = vm.runInContext('STRINGS', context);
   const editor = new (registry.get('commute-card-editor'))();
   let form;
-  context.document.createElement = () => (form = { listeners: {}, addEventListener(type, handler) { this.listeners[type] = handler; } });
+  context.document.createElement = (tag) => {
+    const element = { listeners: {}, addEventListener(type, handler) { this.listeners[type] = handler; } };
+    if (tag === 'ha-form') form = element;
+    return element;
+  };
   editor.appendChild = () => {};
   let sent;
   context.CustomEvent = class { constructor(_type, init) { sent = init.detail.config; } };
