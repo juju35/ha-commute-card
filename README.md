@@ -6,6 +6,7 @@
 [![Validate](https://github.com/juju35/ha-commute-card/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-commute-card/actions/workflows/validate.yml)
 [![Lint](https://github.com/juju35/ha-commute-card/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-commute-card/actions/workflows/lint.yml)
 [![Release](https://img.shields.io/github/v/release/juju35/ha-commute-card)](https://github.com/juju35/ha-commute-card/releases/latest)
+[![jsDelivr](https://data.jsdelivr.com/v1/package/gh/juju35/vehicle-images/badge)](https://www.jsdelivr.com/package/gh/juju35/vehicle-images)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-commute-card/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
 <!-- ha-marketplace:exclude-end -->
@@ -208,8 +209,25 @@ The gauge is green, amber under 10 % of free spaces (under 10 spaces without a `
 | `timeline` | both | boolean | `true` | The timeline |
 | `title` | both | string | `Commute`, translated | Title of the header |
 | `illustration_theme` | both | string | `auto` | `auto` (night with a dark theme), `day` or `night` |
+| `model` | both | string | — | The car parked in the header: a [car of the catalogue](#a-car-of-the-catalogue) (`car` is the travel time by car) |
+| `paint` | both | string | the drawing's own | The paint of that car, a hex colour (`"#335688"`) |
 
 "Both": the mini card uses the option in its opened view, and its visual editor offers it too.
+
+### A car of the catalogue
+
+The car parked in the header can be yours: one of the 456 cars of [juju35/vehicle-images](https://github.com/juju35/vehicle-images), in a factory paint or any other colour.
+
+[Browse the catalogue](https://juju35.github.io/vehicle-images/) for its id and its paints, or [ask for a missing model](https://github.com/juju35/vehicle-images/issues/new?template=model_request.yml). The visual editor has it under the options, with a search, the brands and the paints.
+
+```yaml
+type: custom:commute-card
+car: sensor.home_to_work    # the travel time by car, as before
+model: renault-espace       # the car of the picture
+paint: "#335688"            # optional: the drawing's own paint by default
+```
+
+The drawings are served by [jsDelivr](https://www.jsdelivr.com): the card loads the one it shows, the browser then keeps it. Without internet access the card draws its own car instead. A card without a chosen car never contacts jsDelivr.
 
 ## Screenshots
 
@@ -248,6 +266,12 @@ The car park is full: the car instead:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-park-ride-full.png" alt="The car park is full: the car instead" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-park-ride-full-dark.png" alt="The car park is full: the car instead, dark" width="400"> |
+
+**A car of the catalogue** (`model`):
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-catalogue.png" alt="A car of the catalogue in the header" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/screenshots/card-catalogue-dark.png" alt="A car of the catalogue in the header, dark" width="400"> |
 
 ### Mini card
 

@@ -4,6 +4,7 @@ import { cardLeave, cardModel, cardSync } from "./model.js";
 import { cardAct, cardBody, miniBody } from "./view.js";
 import { groundSvg, sceneSvg } from "./scene.js";
 import { STYLES } from "./styles.js";
+import { cmWatchCars } from "./catalogue.js";
 import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 // ── Header pill ──────────────────────────────────────────────────────────────
@@ -58,6 +59,9 @@ export class CommuteCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
+    // A drawing of the catalogue that was awaited is there (the same function every time: drawn again once).
+    this._redraw = () => this._render();
+    cmWatchCars(this.shadowRoot, this._redraw);
     // What is open in the card: nothing to start with.
     this._ui = {};
     this._onOutside = (event) => {
@@ -188,7 +192,7 @@ export class CommuteCard extends HTMLElement {
     const name = this._config.title || model.title || tr(hass, 'title');
     const label = esc(tr(hass, this._zoomed ? 'collapse' : 'expand'));
     const zoom = this.constructor.mini ? `<button class="zoom" title="${label}" aria-label="${label}" aria-expanded="${Boolean(this._zoomed)}" data-k="zoom">${icon(this._zoomed ? 'arrow-collapse' : 'arrow-expand')}</button>` : '';
-    return `<div class="banner ${model.level}${night ? ' night' : ''}${(model.flags || []).map((flag) => ` f-${flag}`).join('')}"><svg class="gnd" viewBox="0 0 520 10" aria-hidden="true">${[0, -520, -1040].map((x) => `<g transform="translate(${x} 0)">${groundSvg(night)}</g>`).join('')}</svg><svg class="scene" viewBox="0 0 520 80" aria-hidden="true">${sceneSvg(night, (model.flags || []).includes('rain'))}</svg>
+    return `<div class="banner ${model.level}${night ? ' night' : ''}${(model.flags || []).map((flag) => ` f-${flag}`).join('')}"><svg class="gnd" viewBox="0 0 520 10" aria-hidden="true">${[0, -520, -1040].map((x) => `<g transform="translate(${x} 0)">${groundSvg(night)}</g>`).join('')}</svg><svg class="scene" viewBox="0 0 520 80" aria-hidden="true">${sceneSvg(night, (model.flags || []).includes('rain'), { car: this._config.model, paint: this._config.paint, redraw: this._redraw })}</svg>
       <div class="head"><div class="badge">${icon(BADGE)}</div><div class="tt"><div class="trow"><div class="title">${esc(name)}</div><span class="bpill" title="${esc(model.status)}" aria-label="${esc(model.status)}"><span class="bdot"></span><span class="bpt">${esc(model.status)}</span></span></div>${model.sub ? `<div class="subt" title="${esc(model.sub)}">${esc(model.sub)}</div>` : ''}</div></div>${zoom}</div>`;
   }
 
