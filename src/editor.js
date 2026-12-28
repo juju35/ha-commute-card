@@ -1,6 +1,6 @@
 import { tr } from "./helpers.js";
 import { DEFAULTS } from "./model.js";
-import { cmPickers } from "./car-picker.js";
+import { cmCarOf, cmPickers, cmWithCar } from "./car-picker.js";
 
 // ── Editor ───────────────────────────────────────────────────────────────────
 export class CommuteCardEditor extends HTMLElement {
@@ -37,8 +37,6 @@ export class CommuteCardEditor extends HTMLElement {
     ];
     this._form.data = { ...DEFAULTS, ...this._config };
     // The car parked in the header: `model` in the YAML, `car` is the travel time by car.
-    const { model, paint, ...rest } = this._config;
-    const write = (value) => ({ ...rest, ...(value.car && { model: value.car }), ...(value.paint && { paint: value.paint }) });
-    cmPickers(this, [{ value: model ? { car: model, ...(paint != null && { paint }) } : {}, write }], (key, vars) => tr(hass, key, vars), hass.locale?.language || hass.language);
+    cmPickers(this, [{ value: cmCarOf(this._config), write: (value) => cmWithCar(this._config, value) }], (key, vars) => tr(hass, key, vars), hass.locale?.language || hass.language);
   }
 }
