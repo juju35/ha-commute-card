@@ -51,6 +51,7 @@ export default {
   expand: "A teljes kártya megjelenítése",
   collapse: "Vissza a kompakt nézethez",
   ed_title: "Cím",
+  ed_animations: "Animációk",
   ed_illustration_theme: "Illusztráció",
   ed_auto: "Automatikus (a témát követi)",
   ed_day: "Nappal",

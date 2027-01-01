@@ -14,7 +14,7 @@ export const KINDS = { car: ['car', '#1565c0', 'in'], transit: ['bus', '#0e7a72'
 export const TRAVEL = ['waze_travel_time', 'google_travel_time', 'here_travel_time'];
 export const RAINY = ['rainy', 'pouring', 'lightning-rainy', 'snowy-rainy', 'hail', 'snowy'];
 
-export const DEFAULTS = { illustration_theme: 'auto', margin: 5, arrive: '09:00', timeline: true };
+export const DEFAULTS = { illustration_theme: 'auto', animations: true, margin: 5, arrive: '09:00', timeline: true };
 
 export const zoneOf = (hass) => (hass?.locale?.time_zone === 'local' ? undefined : hass?.config?.time_zone);
 export const clock = (hass, ms) => new Intl.DateTimeFormat(locale(hass), { hour: 'numeric', minute: '2-digit', timeZone: zoneOf(hass), ...(hass?.locale?.time_format === '24' ? { hourCycle: 'h23' } : hass?.locale?.time_format === '12' ? { hour12: true } : {}) }).format(ms);

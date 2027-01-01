@@ -51,6 +51,7 @@ export default {
   expand: "Rādīt pilnu karti",
   collapse: "Atpakaļ uz kompakto skatu",
   ed_title: "Virsraksts",
+  ed_animations: "Animācijas",
   ed_illustration_theme: "Ilustrācija",
   ed_auto: "Automātiski (pēc tēmas)",
   ed_day: "Diena",

@@ -51,6 +51,7 @@ export default {
   expand: "Show the full card",
   collapse: "Back to the compact view",
   ed_title: "Title",
+  ed_animations: "Animations",
   ed_illustration_theme: "Illustration",
   ed_auto: "Automatic (follows the theme)",
   ed_day: "Day",

@@ -51,6 +51,7 @@ export default {
   expand: "Zobrazit celou kartu",
   collapse: "Zpět na kompaktní zobrazení",
   ed_title: "Název",
+  ed_animations: "Animace",
   ed_illustration_theme: "Ilustrace",
   ed_auto: "Automaticky (podle motivu)",
   ed_day: "Den",

@@ -51,6 +51,7 @@ export default {
   expand: "Volledige kaart tonen",
   collapse: "Terug naar de compacte weergave",
   ed_title: "Titel",
+  ed_animations: "Animaties",
   ed_illustration_theme: "Illustratie",
   ed_auto: "Automatisch (volgt het thema)",
   ed_day: "Dag",

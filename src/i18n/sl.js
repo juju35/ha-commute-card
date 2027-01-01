@@ -51,6 +51,7 @@ export default {
   expand: "Prikaži celotno kartico",
   collapse: "Nazaj na strnjen pogled",
   ed_title: "Naslov",
+  ed_animations: "Animacije",
   ed_illustration_theme: "Ilustracija",
   ed_auto: "Samodejno (po temi)",
   ed_day: "Dan",

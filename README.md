@@ -212,6 +212,7 @@ The gauge is green, amber under 10 % of free spaces (under 10 spaces without a `
 | `timeline` | both | boolean | `true` | The timeline |
 | `title` | both | string | `Commute`, translated | Title of the header |
 | `illustration_theme` | both | string | `auto` | `auto` (night with a dark theme), `day` or `night` |
+| `animations` | both | boolean | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `model` | both | string | — | The car parked in the header: a [car of the catalogue](#a-car-of-the-catalogue) (`car` is the travel time by car) |
 | `paint` | both | string | the drawing's own | The paint of that car, a hex colour (`"#335688"`) |
 

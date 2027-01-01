@@ -51,6 +51,7 @@ export default {
   expand: "Εμφάνιση πλήρους κάρτας",
   collapse: "Επιστροφή στη συμπαγή προβολή",
   ed_title: "Τίτλος",
+  ed_animations: "Κινούμενα σχέδια",
   ed_illustration_theme: "Εικονογράφηση",
   ed_auto: "Αυτόματα (σύμφωνα με το θέμα)",
   ed_day: "Ημέρα",

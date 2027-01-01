@@ -51,6 +51,7 @@ export default {
   expand: "Mostrar la tarjeta completa",
   collapse: "Volver a la vista compacta",
   ed_title: "Título",
+  ed_animations: "Animaciones",
   ed_illustration_theme: "Ilustración",
   ed_auto: "Automática (sigue el tema)",
   ed_day: "Día",

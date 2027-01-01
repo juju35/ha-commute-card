@@ -51,6 +51,7 @@ export default {
   expand: "Afișează cardul complet",
   collapse: "Înapoi la vederea compactă",
   ed_title: "Titlu",
+  ed_animations: "Animații",
   ed_illustration_theme: "Ilustrație",
   ed_auto: "Automat (urmează tema)",
   ed_day: "Zi",

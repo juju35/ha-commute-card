@@ -51,6 +51,7 @@ export default {
   expand: "Прикажи целу картицу",
   collapse: "Назад на сажети приказ",
   ed_title: "Наслов",
+  ed_animations: "Анимације",
   ed_illustration_theme: "Илустрација",
   ed_auto: "Аутоматски (прати тему)",
   ed_day: "Дан",
