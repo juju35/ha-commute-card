@@ -51,6 +51,7 @@ export default {
   expand: "Покажи цялата карта",
   collapse: "Обратно към компактния изглед",
   ed_title: "Заглавие",
+  ed_animations: "Анимации",
   ed_illustration_theme: "Илюстрация",
   ed_auto: "Автоматично (според темата)",
   ed_day: "Ден",

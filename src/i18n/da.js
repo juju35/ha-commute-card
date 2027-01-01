@@ -51,6 +51,7 @@ export default {
   expand: "Vis hele kortet",
   collapse: "Tilbage til den kompakte visning",
   ed_title: "Titel",
+  ed_animations: "Animationer",
   ed_illustration_theme: "Illustration",
   ed_auto: "Automatisk (følger temaet)",
   ed_day: "Dag",

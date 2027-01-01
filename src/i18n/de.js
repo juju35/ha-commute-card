@@ -51,6 +51,7 @@ export default {
   expand: "Vollständige Karte anzeigen",
   collapse: "Zurück zur kompakten Ansicht",
   ed_title: "Titel",
+  ed_animations: "Animationen",
   ed_illustration_theme: "Illustration",
   ed_auto: "Automatisch (folgt dem Design)",
   ed_day: "Tag",

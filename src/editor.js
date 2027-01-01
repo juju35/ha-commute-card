@@ -34,6 +34,7 @@ export class CommuteCardEditor extends HTMLElement {
       ...editorFields(hass),
       { name: 'title', selector: { text: {} } },
       { name: 'illustration_theme', selector: { select: { mode: 'dropdown', options: themes } } },
+      { name: 'animations', selector: { boolean: {} } },
     ];
     this._form.data = { ...DEFAULTS, ...this._config };
     // The car parked in the header: `model` in the YAML, `car` is the travel time by car.

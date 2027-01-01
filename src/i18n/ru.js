@@ -51,6 +51,7 @@ export default {
   expand: "Показать полную карточку",
   collapse: "Вернуться к компактному виду",
   ed_title: "Заголовок",
+  ed_animations: "Анимации",
   ed_illustration_theme: "Иллюстрация",
   ed_auto: "Автоматически (по теме)",
   ed_day: "День",

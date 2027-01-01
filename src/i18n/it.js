@@ -51,6 +51,7 @@ export default {
   expand: "Mostra la scheda completa",
   collapse: "Torna alla vista compatta",
   ed_title: "Titolo",
+  ed_animations: "Animazioni",
   ed_illustration_theme: "Illustrazione",
   ed_auto: "Automatica (segue il tema)",
   ed_day: "Giorno",
