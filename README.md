@@ -20,7 +20,7 @@
   <a href="https://www.waze.com"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/waze.png" alt="Waze" height="48"></a>&nbsp;&nbsp;
   <a href="https://www.google.com/maps"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/google_maps.png" alt="Google Maps" height="48"></a>&nbsp;&nbsp;
   <a href="https://www.here.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here.png" alt="HERE" height="48"></picture></a>&nbsp;&nbsp;
-  <a href="https://github.com/juju35/ha-public-transport"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/public_transport.png" alt="Public Transport" height="48"></a>
+  <a href="https://github.com/juju35/ha-public-transport"><img src="https://raw.githubusercontent.com/juju35/ha-public-transport/main/custom_components/public_transport/brand/icon.png" alt="Public Transport" height="48"></a>
 </p>
 
 **When should I leave?** A card for Home Assistant that answers it in one line: it takes the time you have to be there, the traffic, the next departures and the rain, and counts down to the moment to go, by car, public transport, bike or on foot.
@@ -67,7 +67,7 @@ It reads the travel time sensors and the departures you already have in Home Ass
 | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/waze.png" alt="" width="16"> [Waze Travel Time](https://www.home-assistant.io/integrations/waze_travel_time/) | The travel time, the route and the distance |
 | <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/google_maps.png" alt="" width="16"> [Google Maps Travel Time](https://www.home-assistant.io/integrations/google_travel_time/) | The travel time and the distance |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/here.png" alt="" width="16"></picture> [HERE Travel Time](https://www.home-assistant.io/integrations/here_travel_time/) | The travel time |
-| <img src="https://raw.githubusercontent.com/juju35/ha-commute-card/main/images/public_transport.png" alt="" width="16"> [Public Transport](https://github.com/juju35/ha-public-transport) | The next departures of a stop or of a line, in real time, and the free spaces of a park and ride |
+| <img src="https://raw.githubusercontent.com/juju35/ha-public-transport/main/custom_components/public_transport/brand/icon.png" alt="" width="16"> [Public Transport](https://github.com/juju35/ha-public-transport) | The next departures of a stop or of a line, in real time, and the free spaces of a park and ride |
 | [Weather](https://www.home-assistant.io/integrations/weather/) | The hourly forecast of any weather entity, for the rain |
 
 Any other sensor works too: a **duration** for a travel time; for departures, a time in the state, or a list in the `departures` or `next_departures` attribute; for a car park, the number of free spaces, with its `capacity` attribute for the gauge.
